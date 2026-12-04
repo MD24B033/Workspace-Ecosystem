@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Budget</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--red:#b3261e;--red-soft:#f8e3e3;--blue:#2c5b86}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--red:#f08a80;--red-soft:#3a1f1f;--blue:#8ab8e0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue)}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(28px,5vw,38px);margin:6px 0 10px;line-height:1.15}
+h2{font-size:22px;margin:40px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.lead{color:var(--muted);font-size:17px;max-width:800px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tier.rec{border:2px solid var(--accent)}
+.tier .price{font-size:30px;font-weight:700;color:var(--accent);margin:4px 0}
+.tier small{color:var(--muted)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.badge{color:#0d1a13}}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px;min-width:700px;margin:8px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.sub td{font-weight:700;background:var(--accent-soft)}
+tr.total td{font-weight:700;font-size:16px;background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){tr.total td{color:#0d1a13}}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
+.danger{background:var(--red-soft);border-left:4px solid var(--red);padding:12px 16px;border-radius:8px;margin:14px 0}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="07_WINDOW_DOCK_AND_CELLULAR_AUTONOMY.html">← Dock &amp; autonomy design</a>
+<div class="kicker">Drone project · doc 08 · November 2026</div>
+<h1>Budget: buy everything off the shelf</h1>
+<p class="lead">The custom ESC and flight controller are scrapped. Everything here is a proven, ArduPilot-compatible part you buy. Prices are Indian retail in ₹, including GST, as seen on Indian Hobby Center, Robocraze, Zbotic, Rcmumbai and others. They swing ±20–30% between sellers and with import stock, so treat them as planning numbers.</p>
+
+<div class="tiers">
+  <div class="tier"><b>Budget</b><div class="price">≈ ₹1 lakh</div><small>Generic S500 frame, Matek H743 flight controller, one LTE modem, a DIY dock in an off-the-shelf box. Works, but has more tuning and more weak points.</small></div>
+  <div class="tier rec"><span class="badge">RECOMMENDED</span><br><b>Reliable</b><div class="price">≈ ₹1.66 lakh</div><small>Holybro X500 V2 + Pixhawk 6C, 2 LTE modems on 2 carriers, precision-landing camera, a proper fabricated dock. Includes 10% for spares and breakage.</small></div>
+  <div class="tier"><b>Premium</b><div class="price">≈ ₹2.6–3 lakh</div><small>Pixhawk 6X, RTK GPS (cm-accurate docking), Pi 5, 4 batteries, auto-charging dock contacts, better video.</small></div>
+</div>
+<p class="muted">Plus running costs of about <b>₹600–800 per month</b> for two data SIMs. A possible <b>₹35–65k</b> remote-pilot training applies if the drone ends up over 2 kg (see the legal section).</p>
+
+<h2>Recommended build: itemised</h2>
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Why this one</th><th class="n">Range (₹)</th><th class="n">Planned (₹)</th></tr>
+<tr class="sub"><td colspan="4">A · Drone airframe &amp; flight</td></tr>
+<tr><td>Holybro X500 V2 ARF kit (frame, 4 motors, 4 ESCs, props)</td><td>Proven 500 mm carbon frame. ESCs and motors are matched, so you don't need a custom ESC.</td><td class="n">40,000–44,000</td><td class="n">42,000</td></tr>
+<tr><td>Pixhawk 6C flight controller</td><td>Industry-standard ArduPilot hardware; triple-redundant sensors</td><td class="n">22,000–28,000</td><td class="n">24,000</td></tr>
+<tr><td>Power module (PM02 / PM06)</td><td>Battery voltage and current for the "can I get home?" maths</td><td class="n">2,000–3,000</td><td class="n">2,500</td></tr>
+<tr><td>M10 GPS + compass (Holybro)</td><td>Fast fix, good accuracy</td><td class="n">4,500–7,000</td><td class="n">5,500</td></tr>
+<tr><td>2× 4S 5000 mAh LiPo (XT60)</td><td>~18–22 min hover each; two means one is charging while the other flies</td><td class="n">8,000–12,000</td><td class="n">11,000</td></tr>
+<tr><td>Balance charger (ISDT / SkyRC) + LiPo safe bag</td><td>Never charge LiPo without balance + fireproof bag</td><td class="n">5,500–8,500</td><td class="n">7,000</td></tr>
+<tr><td>Radiomaster Pocket ELRS + ELRS receiver</td><td>Your manual override and test-flight controller (keep it!)</td><td class="n">7,000–9,500</td><td class="n">8,000</td></tr>
+<tr><td>Spare props (2 sets), XT60s, wires, Velcro, anti-vibration mounts</td><td>You will break props</td><td class="n">3,000–5,000</td><td class="n">4,000</td></tr>
+<tr class="sub"><td colspan="3">Subtotal A</td><td class="n">1,04,000</td></tr>
+
+<tr class="sub"><td colspan="4">B · Cellular link &amp; autonomy (the Link Guardian hardware)</td></tr>
+<tr><td>Raspberry Pi Zero 2 W + 32 GB microSD + 5 V 3 A BEC</td><td>Companion computer: guardian, mavlink-router, VPN</td><td class="n">3,000–4,500</td><td class="n">3,500</td></tr>
+<tr><td>2× SIM7600G-H 4G module (USB dongle / HAT)</td><td>Two carriers (e.g. Jio + Airtel): one often works where the other doesn't</td><td class="n">10,000–15,500</td><td class="n">13,000</td></tr>
+<tr><td>LTE antennas (flexible, ×2–4) + separate 5 V regulator for modems</td><td>Modems pull 2 A bursts; don't share the Pi's supply</td><td class="n">1,000–2,000</td><td class="n">1,500</td></tr>
+<tr><td>Pi Camera Module 3 Wide</td><td>Sees the ArUco marker for ±10–20 cm precision landing</td><td class="n">3,000–4,000</td><td class="n">3,800</td></tr>
+<tr><td>2 data SIMs (setup)</td><td></td><td class="n">300–600</td><td class="n">500</td></tr>
+<tr class="sub"><td colspan="3">Subtotal B</td><td class="n">22,300</td></tr>
+
+<tr class="sub"><td colspan="4">C · Window dock (firmware: dock/drone-dock.yaml)</td></tr>
+<tr><td>ESP32, BTS7960 H-bridge, MG996R servo + latch, 2 limit switches, hall sensor + magnet, IR beam pair, rain sensor, BME280</td><td>Control and safety interlocks</td><td class="n">2,500–3,500</td><td class="n">3,000</td></tr>
+<tr><td>Cup anemometer</td><td>No launch above 8 m/s wind</td><td class="n">2,000–3,500</td><td class="n">2,500</td></tr>
+<tr><td>12 V linear actuator, 150 mm stroke</td><td>Opens/closes the lid</td><td class="n">2,500–4,000</td><td class="n">3,200</td></tr>
+<tr><td>IP54+ enclosure ~60×60×30 cm (ABS/ACP/aluminium), hinge, gas strut, rubber seals</td><td>Weatherproof home for the drone</td><td class="n">4,000–8,000</td><td class="n">6,000</td></tr>
+<tr><td>Steel cantilever bracket, fabricated + wall-anchored by a fabricator</td><td>Must hold ≥4× the dock's weight; get it done properly</td><td class="n">3,000–7,000</td><td class="n">5,000</td></tr>
+<tr><td>12 V 5 A adapter, cable glands, wiring, landing pad + printed ArUco marker</td><td></td><td class="n">1,500–2,500</td><td class="n">2,000</td></tr>
+<tr class="sub"><td colspan="3">Subtotal C</td><td class="n">21,700</td></tr>
+
+<tr class="sub"><td colspan="4">D · Legal &amp; safety</td></tr>
+<tr><td>Digital Sky registration (UIN)</td><td>Required above 250 g</td><td class="n">~100</td><td class="n">100</td></tr>
+<tr><td>Third-party drone insurance (yearly)</td><td>Required under the Drone Rules; quotes vary by insurer</td><td class="n">2,000–5,000</td><td class="n">3,000</td></tr>
+<tr class="sub"><td colspan="3">Subtotal D</td><td class="n">3,100</td></tr>
+
+<tr><td><b>Contingency (~10%)</b></td><td>A crash, a burnt modem, the wrong connector. It always happens.</td><td class="n"></td><td class="n">15,000</td></tr>
+<tr class="total"><td colspan="3">TOTAL (recommended build)</td><td class="n">₹1,66,100</td></tr>
+</table></div>
+<p class="muted">Not included: tools, if you don't have them (soldering iron like a Pinecil/TS101, multimeter, hex drivers: ₹5–8k), and the room relay board (≈₹3–4k, separate project).</p>
+
+<h2>Budget build (≈ ₹1 lakh incl. 10% contingency): what changes</h2>
+<div class="tablewrap"><table>
+<tr><th>Swap</th><th class="n">Saves (₹)</th><th>Trade-off</th></tr>
+<tr><td>Generic S500 frame + 2216 motors + 40 A BLHeli ESCs instead of the X500 V2 kit</td><td class="n">~28,000</td><td>More assembly and tuning; mixed quality</td></tr>
+<tr><td>Matek H743 (ArduPilot) instead of Pixhawk 6C</td><td class="n">~13,000</td><td>Fine for ArduPilot, less redundancy, more wiring</td></tr>
+<tr><td>One LTE modem instead of two</td><td class="n">~6,500</td><td>Single carrier: more dead zones, so the guardian returns home more often</td></tr>
+<tr><td>Off-the-shelf plastic box + DIY wall bracket</td><td class="n">~6,000</td><td>Less weatherproof; check the mounting strength very carefully</td></tr>
+<tr><td>Generic M10 GPS, cheaper charger</td><td class="n">~4,000</td><td></td></tr>
+</table></div>
+
+<h2>Premium build (≈ ₹2.6–3 lakh): what's added</h2>
+<ul>
+<li>Pixhawk 6X with the X500 V2 dev kit: more redundancy and better vibration isolation (+₹15–25k)</li>
+<li>RTK GPS (base + rover, e.g. F9P class): centimetre positioning, so docking works even when the camera can't see the marker (+₹45–70k)</li>
+<li>Raspberry Pi 5 for on-board video/AI, plus 4 batteries (+₹20–25k)</li>
+<li>Auto-charging contacts and a charger in the dock with a temperature cut-off (+₹8–15k)</li>
+</ul>
+
+<h2>Weight and the law: read before buying</h2>
+<div class="danger">India sorts drones by all-up weight. <b>Micro: 250 g–2 kg</b>. <b>Small: 2–25 kg</b>. For non-commercial flying, micro drones don't need a Remote Pilot Certificate; <b>small drones do</b>. That means DGCA-approved training at about ₹35–65k.
+<br><br>The recommended build lands at about <b>1.9–2.1 kg</b>: X500 V2 ≈ 1.0 kg, electronics ≈ 0.2 kg, 4S 5000 mAh ≈ 0.52 kg, Pi + 2 modems + camera ≈ 0.25 kg. That's right on the line. To stay a micro drone: use a 4S 4000 mAh battery (−100 g, about 3–4 min less flight), one modem instead of two (−80 g), and weigh it on a kitchen scale ready to fly. Otherwise, budget for the certificate.
+<br><br>Either way: register it on Digital Sky (UIN), fly green zones only, stay ≤120 m and within sight unless DGCA has approved BVLOS. Verify current rules on the official portal; this page isn't legal advice.</div>
+
+<h2>Spend in this order</h2>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>Buy</th><th class="n">≈ ₹</th><th>Goal before the next step</th></tr>
+<tr><td>1</td><td>Airframe kit, Pixhawk, GPS, power module, 2 batteries, charger, ELRS (section A)</td><td class="n">1,04,000</td><td>Stable manual and GPS-hold flights; RTL works</td></tr>
+<tr><td>2</td><td>Pi + one modem + antennas (+ register UIN, insurance)</td><td class="n">15,000</td><td>Fly over LTE in SITL first, then low hops; guardian behaves like the simulator</td></tr>
+<tr><td>3</td><td>Camera + second modem</td><td class="n">10,300</td><td>Precision landing on a pad on the ground; dual-carrier failover</td></tr>
+<tr><td>4</td><td>Dock parts + bracket fabrication</td><td class="n">21,700</td><td>Dock interlocks tested on a table, then mounted</td></tr>
+</table></div>
+<p class="muted">Spending in steps means you never buy the expensive dock before the drone flies reliably. Sources for prices: <a href="https://www.indianhobbycenter.com/products/holybro-x500-v2-almost-ready-to-fly-arf-drone-kit">Indian Hobby Center X500 V2</a>, <a href="https://robocraze.com/products/holybro-x500-v2-arf-lightweight-carbon-fiber-quadcopter-frame-kit">Robocraze X500 V2</a>, <a href="https://zbotic.in/product/pixhawk-x500-v2-500mm-20-diy-drone-training-kit/">Zbotic X500 + Pixhawk kit</a>, <a href="https://holybro.com/products/px4-development-kit-x500-v2">Holybro official</a>, <a href="https://robocraze.com/products/waveshare-sim7600g-h-4g-hat-for-raspberry-pi-lte-cat-4-4g-3g-2g-support">Robocraze SIM7600G-H</a>, <a href="https://rees52.com/products/waveshare-sim7600g-h-4g-hat-lte-cat-4-4g-3g-2g-hat-for-raspberry-pi-4g-hat-for-raspberry-pi-4g-module-for-rpi-gnss-positioning-global-band-rs9264">Rees52 SIM7600G-H</a>, <a href="https://indianhobbycenter.com/products/radiomaster-pocket-elrs-radio-controller-transparent">Indian Hobby Center Radiomaster Pocket</a>, <a href="https://rcmumbai.com/products/radiomaster-pocket">Rcmumbai Radiomaster Pocket</a>. Other lines are estimates from typical Indian retail.</p>
+</div>
+</body>
+</html>

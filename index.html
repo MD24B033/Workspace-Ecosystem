@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bedroom Workspace</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:48px 16px}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(30px,5vw,44px);margin:6px 0 10px;line-height:1.15}
+.lead{color:var(--muted);font-size:18px;max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:32px 0}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card .n{font-size:13px;color:var(--accent);font-weight:700}
+.card h2{margin:4px 0 6px;font-size:20px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.quick{background:var(--accent-soft);border-radius:16px;padding:20px 24px}
+.quick h3{margin:0 0 8px}
+.quick ol{margin:0;padding-left:20px}
+footer{color:var(--muted);font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Workspace + bedroom project</div>
+  <h1>A room for focused days and restful nights</h1>
+  <p class="lead">Everything for designing your bedroom workspace is in this folder on your laptop. Open the files in any browser. They work offline, and your edits save locally.</p>
+
+  <div class="cards">
+    <a class="card" href="06-My-Room-Transformation.html"><div class="n">★ YOUR ROOM</div><h2>Your room's transformation</h2><p>Plan made from your photos: before/after layout, mosquito + fresh-air fix, colours, decluttering, the tech placed in your room, a step-by-step plan and a ₹57k budget.</p></a>
+    <a class="card" href="01-Design-Guide.html"><div class="n">01 · REPORT</div><h2>Design guide</h2><p>Research-backed rules for layout, ergonomics, lighting, air, temperature, sound and sleep, with target numbers and a 4-week plan.</p></a>
+    <a class="card" href="02-Floor-Planner.html"><div class="n">02 · MAP</div><h2>Floor planner</h2><p>Enter your room size, start from 3 layouts, drag the furniture, and get live design checks. Exports to PNG.</p></a>
+    <a class="card" href="03-Checklist-and-Shopping.html"><div class="n">03 · TRACKER</div><h2>Checklist, shopping &amp; log</h2><p>A week-by-week setup checklist, a prioritised shopping list with budget totals, and a CO₂/sleep comfort log.</p></a>
+    <a class="card" href="04-Smart-Room-Automation.html"><div class="n">04 · AUTOMATION</div><h2>Smart room &amp; voice</h2><p>Relays, sensors, a hub and voice control: system diagram, device map, 12 automation recipes and ready-made Home Assistant files.</p></a>
+    <a class="card" href="05-Relay-Board-Design.html"><div class="n">05 · ELECTRONICS</div><h2>Relay board</h2><p>4-channel ESP32 relay board: full schematic, safety layout rules, parts list, build and test steps, plus ESPHome firmware.</p></a>
+    <a class="card" href="../Projects/drone/07_WINDOW_DOCK_AND_CELLULAR_AUTONOMY.html"><div class="n">07 · DRONE</div><h2>Window drone dock</h2><p>Dock outside the window, cellular control, and a tested "find signal or come home" failsafe. Includes the legal limits.</p></a>
+    <a class="card" href="http://127.0.0.1:8765/"><div class="n">06 · CONTROL</div><h2>Room Control dashboard</h2><p>Lights, fans, scenes, PC audio, the AI assistant and the persona voice designer in one page. Needs the voice engine running.</p></a>
+  </div>
+
+  <div class="quick">
+    <h3>If you only do five things</h3>
+    <ol>
+      <li>Put the desk <b>side-on to the window</b>, out of view from the bed.</li>
+      <li>Raise the screen to <b>eye level</b> (laptop stand + keyboard + mouse).</li>
+      <li>Use <b>bright cool light by day</b> and <b>dim warm light after sunset</b>, with blackout for sleep.</li>
+      <li>Keep <b>fresh air at night</b> (CO₂ under 1,000 ppm) and the room cool (about 18 °C).</li>
+      <li><b>No laptop in bed</b>, plus a daily shutdown ritual.</li>
+    </ol>
+  </div>
+  <footer>Created 30 Nov 2026 · All files are stored locally in this folder.</footer>
+</div>
+</body>
+</html>

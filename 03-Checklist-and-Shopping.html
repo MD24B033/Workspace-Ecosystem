@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup Checklist</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--blue:#2c5b86;--blue-soft:#e4edf6}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--blue:#8ab8e0;--blue-soft:#1b2a38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 70px}
+a{color:var(--accent)}
+h1{font-size:28px;margin:6px 0 4px} h2{font-size:21px;margin:36px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.tabs button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{color:#0d1a13}}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0}
+.phase h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;font-size:16px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.item{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.item input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.item small{display:block;color:var(--muted)}
+.item.done span{text-decoration:line-through;opacity:.6}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);margin-left:6px;white-space:nowrap}
+.tag.free{background:var(--accent-soft);color:var(--accent)}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+th{background:var(--accent-soft);position:sticky;top:0}
+td input[type=number],td input[type=text]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+td.n{width:90px} td.q{width:60px}
+.p1{color:#b03a2e;font-weight:600}.p2{color:var(--warn);font-weight:600}.p3{color:var(--muted);font-weight:600}
+@media (prefers-color-scheme:dark){.p1{color:#ef8f84}}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.summary div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.summary b{display:block;font-size:22px;color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btns button,.btns select,.btns input{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.hint{font-size:13px;color:var(--muted)}
+.del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
+.log td input{min-width:70px}
+[hidden]{display:none!important}
+@media print{.tabs,.btns,.del{display:none} [data-panel]{display:block!important} body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">← Back to the workspace hub</a>
+<h1>Setup checklist, shopping list &amp; room log</h1>
+<p class="sub">Tick things off as you go. Everything saves automatically in this browser on this laptop. Use <b>Export CSV</b> to keep a copy in Excel.</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" data-tab="check" aria-selected="true">✓ Setup checklist</button>
+  <button role="tab" data-tab="shop" aria-selected="false">🛒 Shopping &amp; budget</button>
+  <button role="tab" data-tab="log" aria-selected="false">📈 Room comfort log</button>
+</div>
+
+<section data-panel="check">
+  <div class="summary"><div>Overall progress<b id="overall">0%</b></div><div>Free actions done<b id="freeDone">0</b></div></div>
+  <div id="phases"></div>
+  <div class="btns"><button id="resetChecks">Reset checklist</button><button onclick="print()">Print</button></div>
+</section>
+
+<section data-panel="shop" hidden>
+  <p class="hint">Prices are left blank on purpose: fill in what you actually find locally. <b>Priority 1</b> items give the most health benefit per rupee, dollar or euro spent. Pick a currency symbol here:
+  <select id="cur" style="font:inherit;padding:3px 6px;border-radius:6px"><option>₹</option><option>$</option><option>€</option><option>£</option><option>AED </option></select></p>
+  <div class="summary">
+    <div>Planned total<b id="totAll">0</b></div>
+    <div>Priority 1 only<b id="totP1">0</b></div>
+    <div>Already bought<b id="totBought">0</b></div>
+    <div>Still to buy<b id="totLeft">0</b></div>
+  </div>
+  <div class="btns">
+    <label class="hint">Show: <select id="filter"><option value="all">All items</option><option value="1">Priority 1</option><option value="2">Priority 2</option><option value="3">Priority 3</option><option value="todo">Not bought yet</option></select></label>
+    <button id="addItem">+ Add item</button><button id="csvShop">Export CSV</button><button id="resetShop">Reset list</button>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Got it</th><th>Item</th><th>Why / what to look for</th><th>Priority</th><th class="q">Qty</th><th class="n">Price each</th><th class="n">Subtotal</th><th></th></tr></thead>
+    <tbody id="shopBody"></tbody>
+  </table></div>
+</section>
+
+<section data-panel="log" hidden>
+  <p class="hint">Once you have a CO₂ monitor and a thermo-hygrometer, log a reading at night (before sleep) and in the morning (on waking) for a week, plus how you slept and worked. Patterns show you what to fix: for example, CO₂ climbing past 1,000 ppm overnight means you need more ventilation.</p>
+  <div class="summary">
+    <div>Targets<span class="hint" style="display:block">CO₂ &lt; 1000 ppm (ideally &lt; 800) · 16–19 °C night · 40–60 % RH</span></div>
+    <div>Avg morning CO₂<b id="avgCo2">–</b></div>
+    <div>Avg sleep rating<b id="avgSleep">–</b></div>
+    <div>Avg focus rating<b id="avgFocus">–</b></div>
+  </div>
+  <div class="btns"><button id="addLog">+ Add today</button><button id="csvLog">Export CSV</button></div>
+  <div class="tablewrap log"><table>
+    <thead><tr><th>Date</th><th>Bed CO₂</th><th>Wake CO₂</th><th>Night °C</th><th>RH %</th><th>Window open?</th><th>Sleep 1–5</th><th>Focus 1–5</th><th>Notes</th><th></th></tr></thead>
+    <tbody id="logBody"></tbody>
+  </table></div>
+</section>
+</div>
+
+<script>
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- checklist ---------------- */
+const PHASES=[
+ {t:"Week 1 · Measure & declutter",items:[
+  ["Measure room, door, window, sockets and AC position","Enter them into the floor planner",1],
+  ["Note which way the window faces (morning or evening sun)","Decides curtain and desk choices",1],
+  ["Remove everything that isn't for sleep, work or dressing","Donate, store elsewhere or bin",1],
+  ["Try 2–3 layouts in the floor planner and pick one","Aim for all green checks",1],
+  ["Start charging your phone at the desk, not the bed","Use a cheap alarm clock",1],
+  ["Pick a fixed wake-up time (weekends too)","The anchor for your body clock",1]]},
+ {t:"Week 2 · Layout & ergonomics",items:[
+  ["Move the desk side-on to the window","No window directly behind or in front of the screen",1],
+  ["Put the bed against a solid wall with a view of the door","Keep it out of the direct AC airflow",1],
+  ["Set chair height: feet flat, knees ≈ 90°","Add a footrest if the desk is too high",1],
+  ["Raise the screen so its top is at eye level, at arm's length","Laptop stand + keyboard + mouse",0],
+  ["Keyboard and mouse at elbow height, wrists straight","",1],
+  ["Tidy cables: tray, ties, surge-protected strip","",0],
+  ["Put the webcam at eye level with light in front of you","",1]]},
+ {t:"Week 3 · Light, air & sleep",items:[
+  ["Add a task lamp (CRI ≥ 90, adjustable head)","Aim at the papers, not the screen",0],
+  ["Use a warm (≤ 2700 K) bedside lamp for evenings","Switch the ceiling light off after dinner",0],
+  ["Install blackout curtains or use a sleep mask","Cover standby LEDs with tape",0],
+  ["Get a CO₂ monitor (NDIR sensor) and a thermo-hygrometer","Then use the Room comfort log tab",0],
+  ["Fix night ventilation until CO₂ stays under 1,000 ppm","Window cracked, door open, or exhaust fan",1],
+  ["Set night temperature to about 18 °C (or AC 24–26 °C + fan)","",1],
+  ["Add a rug and door draught seal","Less echo, less noise",0],
+  ["Open the curtains right after waking; get outside light within an hour","",1]]},
+ {t:"Week 4 · Comfort & character",items:[
+  ["Add a divider (open shelf, screen or curtain) between bed and desk","",0],
+  ["Add 2–4 easy plants (pothos, snake plant, ZZ, peace lily)","",0],
+  ["Use calm colours: textiles, art or one accent wall","Muted greens, blues, warm neutrals",0],
+  ["Set up a closed-storage spot for work items","Work disappears at shutdown",0],
+  ["Write a 5-minute shutdown ritual and do it daily","Close laptop → tidy desk → lights to warm",1],
+  ["Review a week of notes and adjust one thing","",1]]},
+ {t:"Daily habits (ongoing)",items:[
+  ["Air the room 5–10 min in the morning","",1],
+  ["Use the 20-20-20 eye rule while working","",1],
+  ["Stand up and move every 30–45 min","",1],
+  ["No laptop in bed","",1],
+  ["Screens off 30–60 min before bed; warm dim light only","",1]]}
+];
+let checks=LS.get("ws-checks",{});
+function renderChecks(){
+  const host=document.getElementById("phases"); host.innerHTML=""; let total=0,done=0,free=0;
+  PHASES.forEach((ph,pi)=>{
+    const d=document.createElement("div"); d.className="phase"; let pd=0;
+    const items=ph.items.map((it,ii)=>{ const id=pi+"-"+ii, on=!!checks[id]; total++; if(on){done++;pd++; if(it[2])free++;}
+      return `<label class="item ${on?"done":""}"><input type="checkbox" data-id="${id}" ${on?"checked":""}><span>${it[0]}${it[2]?'<span class="tag free">free</span>':'<span class="tag">buy</span>'}${it[1]?`<small>${it[1]}</small>`:""}</span></label>`; }).join("");
+    d.innerHTML=`<h3><span>${ph.t}</span><span class="hint">${pd}/${ph.items.length}</span></h3><div class="bar"><i style="width:${pd/ph.items.length*100}%"></i></div>${items}`;
+    host.appendChild(d);
+  });
+  document.getElementById("overall").textContent=Math.round(done/total*100)+"%";
+  document.getElementById("freeDone").textContent=free;
+  host.querySelectorAll("input").forEach(i=>i.onchange=()=>{checks[i.dataset.id]=i.checked; LS.set("ws-checks",checks); renderChecks();});
+}
+document.getElementById("resetChecks").onclick=()=>{ if(confirm("Clear all ticks?")){checks={};LS.set("ws-checks",checks);renderChecks();} };
+
+/* ---------------- shopping ---------------- */
+const DEFAULT_SHOP=[
+ ["Laptop stand","Raises the screen to eye level. Adjustable height, stable",1,1],
+ ["External keyboard + mouse","Needed with a laptop stand. A compact (no-numpad) keyboard keeps the mouse closer",1,1],
+ ["CO₂ monitor (NDIR sensor)","Shows when to ventilate. Avoid 'eCO₂/TVOC-only' sensors",1,1],
+ ["Blackout curtains or blinds","Under 1 lux while sleeping. Wide enough to overlap the window edges",1,1],
+ ["Warm bedside lamp (≤ 2700 K, dimmable)","Evening light that doesn't suppress melatonin",1,1],
+ ["Task / desk lamp (CRI ≥ 90)","300–500 lux on the desk, adjustable arm or asymmetric head",1,1],
+ ["Ergonomic chair (or a good used one)","Seat height and depth adjustment, lumbar support",1,1],
+ ["Thermo-hygrometer","Tracks temperature and humidity (40–60 % RH)",1,1],
+ ["Footrest","If the desk is too high for your feet to be flat",2,1],
+ ["Desk 100–140 cm wide, 60–70 cm deep","Matte top. Height 68–76 cm, or a sit-stand frame",2,1],
+ ["Cable tray + Velcro ties + surge-protected strip","Clears visible clutter",2,1],
+ ["Rug","Absorbs echo; makes the room feel calmer",2,1],
+ ["Door draught / noise seal","Blocks noise, light and draughts",2,1],
+ ["Tunable-white smart bulb(s) (2700–6500 K)","Cool in the day, warm at night, from one fitting",2,1],
+ ["HEPA air purifier","Only if outdoor PM2.5 or dust is a problem. Check the CADR figure in the floor planner",2,1],
+ ["Open bookshelf / room divider","Visually separates the work and sleep zones",2,1],
+ ["Closed drawer unit for work items","Work items disappear at shutdown",2,1],
+ ["Webcam light or small key light","Even, front-facing light for video calls",3,1],
+ ["Monitor light bar","Lights the desk without screen glare",3,1],
+ ["External monitor (24–27\")","A bigger screen at the right height for long sessions",3,1],
+ ["Sit-stand desk","Change position every 30–45 min",3,1],
+ ["Plants (pothos, snake plant, ZZ)","Mood and biophilia; low maintenance",3,3],
+ ["Breathable cotton or linen bedding","Cooler sleep in warm weather",3,1],
+ ["Supportive pillow suited to your sleep position","Higher for side sleepers, medium for back sleepers",3,1],
+ ["Headset / USB mic","Clearer calls without echo",3,1],
+ ["White-noise source / earplugs","If street noise wakes you",3,1],
+ ["Simple alarm clock","So the phone stays at the desk overnight",1,1]
+];
+let shop=LS.get("ws-shop",null)||DEFAULT_SHOP.map((r,i)=>({id:"s"+i,name:r[0],why:r[1],p:r[2],q:r[3],price:"",got:false}));
+let cur=LS.get("ws-cur","₹"); document.getElementById("cur").value=cur;
+const fmt=n=>cur+Math.round(n).toLocaleString();
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function renderShop(){
+  const f=document.getElementById("filter").value, tb=document.getElementById("shopBody");
+  const rows=shop.filter(r=>f==="all"||(f==="todo"?!r.got:String(r.p)===f)).sort((a,b)=>a.p-b.p);
+  tb.innerHTML=rows.map(r=>`<tr data-id="${r.id}">
+    <td><input type="checkbox" data-k="got" ${r.got?"checked":""} style="width:18px;height:18px;accent-color:var(--accent)"></td>
+    <td><input type="text" data-k="name" value="${esc(r.name)}"></td>
+    <td class="hint">${esc(r.why||"")}</td>
+    <td><select data-k="p" style="font:inherit" class="p${r.p}"><option value="1" ${r.p==1?"selected":""}>1 · Must</option><option value="2" ${r.p==2?"selected":""}>2 · Should</option><option value="3" ${r.p==3?"selected":""}>3 · Nice</option></select></td>
+    <td class="q"><input type="number" min="0" data-k="q" value="${r.q}"></td>
+    <td class="n"><input type="number" min="0" data-k="price" value="${r.price}"></td>
+    <td class="n">${r.price?fmt(r.price*r.q):"–"}</td>
+    <td><button class="del" title="Remove">✕</button></td></tr>`).join("");
+  tb.querySelectorAll("tr").forEach(tr=>{ const r=shop.find(x=>x.id===tr.dataset.id);
+    tr.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=()=>{ const k=inp.dataset.k; r[k]= k==="got"?inp.checked : (k==="name"?inp.value : (k==="price"?(inp.value===""?"":+inp.value):+inp.value)); LS.set("ws-shop",shop); renderShop(); });
+    tr.querySelector(".del").onclick=()=>{ shop=shop.filter(x=>x!==r); LS.set("ws-shop",shop); renderShop(); };
+  });
+  const sum=fn=>shop.filter(fn).reduce((s,r)=>s+(+r.price||0)*(+r.q||0),0);
+  totAll.textContent=fmt(sum(()=>true)); totP1.textContent=fmt(sum(r=>r.p==1)); totBought.textContent=fmt(sum(r=>r.got)); totLeft.textContent=fmt(sum(r=>!r.got));
+}
+document.getElementById("filter").onchange=renderShop;
+document.getElementById("cur").onchange=e=>{cur=e.target.value;LS.set("ws-cur",cur);renderShop();};
+document.getElementById("addItem").onclick=()=>{ shop.push({id:"s"+Date.now(),name:"New item",why:"",p:2,q:1,price:"",got:false}); LS.set("ws-shop",shop); document.getElementById("filter").value="all"; renderShop(); };
+document.getElementById("resetShop").onclick=()=>{ if(confirm("Reset the shopping list to the defaults? Your prices will be cleared.")){ localStorage.removeItem("ws-shop"); location.reload(); } };
+function csv(name,rows){ const s=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+s],{type:"text/csv"})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+document.getElementById("csvShop").onclick=()=>csv("shopping-list.csv",[["Bought","Item","Why","Priority","Qty","Price each","Subtotal"],...shop.map(r=>[r.got?"yes":"no",r.name,r.why,r.p,r.q,r.price,(+r.price||0)*(+r.q||0)])]);
+
+/* ---------------- log ---------------- */
+let log=LS.get("ws-log",[]);
+const LF=["date","co2Bed","co2Wake","temp","rh","win","sleep","focus","notes"];
+function renderLog(){
+  const tb=document.getElementById("logBody");
+  tb.innerHTML=log.map((r,i)=>`<tr data-i="${i}">${LF.map(k=>`<td><input type="${k==="date"?"date":(k==="notes"||k==="win")?"text":"number"}" data-k="${k}" value="${esc(r[k]??"")}" ${k==="sleep"||k==="focus"?'min="1" max="5"':""}></td>`).join("")}<td><button class="del">✕</button></td></tr>`).join("");
+  tb.querySelectorAll("tr").forEach(tr=>{ const r=log[+tr.dataset.i];
+    tr.querySelectorAll("input").forEach(inp=>inp.onchange=()=>{r[inp.dataset.k]=inp.value;LS.set("ws-log",log);stats();});
+    tr.querySelector(".del").onclick=()=>{log.splice(+tr.dataset.i,1);LS.set("ws-log",log);renderLog();};
+  });
+  stats();
+}
+function stats(){ const avg=k=>{const v=log.map(r=>parseFloat(r[k])).filter(n=>!isNaN(n)); return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null;};
+  const c=avg("co2Wake"); avgCo2.textContent=c==null?"–":Math.round(c)+" ppm"; avgCo2.style.color=c==null?"":c>1000?"#c0392b":c>800?"var(--warn)":"var(--accent)";
+  const s=avg("sleep"),f=avg("focus"); avgSleep.textContent=s==null?"–":s.toFixed(1); avgFocus.textContent=f==null?"–":f.toFixed(1); }
+document.getElementById("addLog").onclick=()=>{ log.unshift({date:new Date().toISOString().slice(0,10)}); LS.set("ws-log",log); renderLog(); };
+document.getElementById("csvLog").onclick=()=>csv("room-comfort-log.csv",[["Date","Bedtime CO2","Wake CO2","Night temp C","RH %","Window open","Sleep 1-5","Focus 1-5","Notes"],...log.map(r=>LF.map(k=>r[k]))]);
+
+/* tabs */
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b)); document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab); LS.set("ws-tab",b.dataset.tab); });
+const t=LS.get("ws-tab","check"); document.querySelector(`[data-tab="${t}"]`)?.click();
+
+renderChecks(); renderShop(); renderLog();
+</script>
+</body>
+</html>

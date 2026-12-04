@@ -1,0 +1,278 @@
+# ---------------------------------------------------------------
+# Bedroom workspace: automations
+# Paste into /config/automations.yaml (append), then reload automations.
+# Each automation has a unique id, so it shows up in the UI editor where you can
+# tweak it. Rename the entity IDs to match your devices (see README.md).
+# ---------------------------------------------------------------
+
+- id: bedroom_sunrise_wakeup
+  alias: "Bedroom: sunrise wake-up (30 min fade)"
+  triggers:
+    - trigger: template
+      value_template: >-
+        {{ now().strftime('%H:%M') ==
+           (today_at(states('input_datetime.wake_time')) - timedelta(minutes=30)).strftime('%H:%M') }}
+  actions:
+    - action: light.turn_on
+      target: { entity_id: light.bedside_lamp }
+      data: { brightness_pct: 1, color_temp_kelvin: 2200 }
+    - delay: 2
+    - action: light.turn_on
+      target: { entity_id: light.bedside_lamp }
+      data: { brightness_pct: 100, color_temp_kelvin: 3000, transition: 1740 }
+  mode: single
+
+- id: bedroom_wake_time
+  alias: "Bedroom: wake time (curtains, day light, day AC)"
+  triggers:
+    - trigger: time
+      at: input_datetime.wake_time
+  actions:
+    - action: script.good_morning
+  mode: single
+
+- id: bedroom_auto_work_mode
+  alias: "Bedroom: work mode when I sit at the desk (weekdays)"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bedroom_air_desk_presence
+      to: "on"
+      for: "00:02:00"
+  conditions:
+    - condition: time
+      after: "08:00:00"
+      before: "19:00:00"
+      weekday: [mon, tue, wed, thu, fri]
+    - condition: state
+      entity_id: input_boolean.work_mode
+      state: "off"
+    - condition: state
+      entity_id: input_boolean.sleep_mode
+      state: "off"
+  actions:
+    - action: script.start_work
+  mode: single
+
+- id: bedroom_move_reminder
+  alias: "Bedroom: stand-up reminder after 45 min at the desk"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bedroom_air_desk_presence
+      to: "on"
+      for: "00:45:00"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.work_mode
+      state: "on"
+  actions:
+    - action: assist_satellite.announce
+      target: { entity_id: assist_satellite.bedroom_voice }
+      data: { message: "You've been sitting for 45 minutes. Time to stand up and stretch." }
+      continue_on_error: true
+    - action: light.turn_on
+      target: { entity_id: light.desk_lamp }
+      data: { flash: short }
+      continue_on_error: true
+  mode: single
+
+- id: bedroom_co2_high
+  alias: "Bedroom: CO2 high, ventilate"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.bedroom_air_co2
+      above: 1000
+      for: "00:05:00"
+  actions:
+    - action: switch.turn_on
+      target: { entity_id: switch.exhaust_fan }
+      continue_on_error: true
+    - if:
+        - condition: state
+          entity_id: input_boolean.sleep_mode
+          state: "off"
+      then:
+        - action: notify.mobile_app_phone
+          data:
+            title: "Fresh air needed"
+            message: "CO2 is {{ states('sensor.bedroom_air_co2') }} ppm. Exhaust fan on. Opening a window helps too."
+          continue_on_error: true
+  mode: single
+
+- id: bedroom_co2_ok
+  alias: "Bedroom: CO2 back to normal, fan off"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.bedroom_air_co2
+      below: 750
+      for: "00:05:00"
+    - trigger: homeassistant
+      event: start
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.bedroom_air_co2
+      below: 750
+  actions:
+    - action: switch.turn_off
+      target: { entity_id: switch.exhaust_fan }
+      continue_on_error: true
+  mode: single
+
+- id: bedroom_humidity_high
+  alias: "Bedroom: humidity high, AC to dry mode"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.bedroom_air_humidity
+      above: 62
+      for: "00:15:00"
+  conditions:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: climate.bedroom_ac
+          state: "off"
+    - condition: state
+      entity_id: binary_sensor.window_contact
+      state: "off"
+  actions:
+    - action: climate.set_hvac_mode
+      target: { entity_id: climate.bedroom_ac }
+      data: { hvac_mode: dry }
+    - wait_for_trigger:
+        - trigger: numeric_state
+          entity_id: sensor.bedroom_air_humidity
+          below: 55
+      timeout: "02:00:00"
+    - action: climate.set_hvac_mode
+      target: { entity_id: climate.bedroom_ac }
+      data: { hvac_mode: cool }
+  mode: single
+
+- id: bedroom_window_open_ac_off
+  alias: "Bedroom: window open, AC off"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.window_contact
+      to: "on"
+      for: "00:02:00"
+  conditions:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: climate.bedroom_ac
+          state: "off"
+  actions:
+    - action: climate.turn_off
+      target: { entity_id: climate.bedroom_ac }
+    - action: assist_satellite.announce
+      target: { entity_id: assist_satellite.bedroom_voice }
+      data: { message: "The window is open, so I've turned the AC off." }
+      continue_on_error: true
+  mode: single
+
+- id: bedroom_auto_shutdown
+  alias: "Bedroom: shutdown ritual when the desk is empty after 7 pm"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bedroom_air_desk_presence
+      to: "off"
+      for: "00:20:00"
+    - trigger: time
+      at: "19:00:00"
+  conditions:
+    - condition: time
+      after: "18:59:00"
+    - condition: state
+      entity_id: input_boolean.work_mode
+      state: "on"
+    - condition: state
+      entity_id: binary_sensor.bedroom_air_desk_presence
+      state: "off"
+      for: "00:20:00"
+  actions:
+    - action: script.end_work
+  mode: single
+
+- id: bedroom_evening_winddown
+  alias: "Bedroom: evening wind-down (2 h and 1 h before bed)"
+  triggers:
+    - trigger: template
+      id: two_hours
+      value_template: >-
+        {{ now().strftime('%H:%M') ==
+           (today_at(states('input_datetime.bed_time')) - timedelta(hours=2)).strftime('%H:%M') }}
+    - trigger: template
+      id: one_hour
+      value_template: >-
+        {{ now().strftime('%H:%M') ==
+           (today_at(states('input_datetime.bed_time')) - timedelta(hours=1)).strftime('%H:%M') }}
+  actions:
+    - choose:
+        - conditions: [{ condition: trigger, id: two_hours }]
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: >-
+                  {{ ['light.ceiling', 'light.bedside_lamp']
+                     | select('is_state', 'on') | list or ['light.bedside_lamp'] }}
+              data: { brightness_pct: 30, color_temp_kelvin: 2400, transition: 600 }
+        - conditions: [{ condition: trigger, id: one_hour }]
+          sequence:
+            - action: light.turn_off
+              target: { entity_id: [light.ceiling, light.desk_lamp] }
+              data: { transition: 300 }
+            - action: light.turn_on
+              target: { entity_id: light.bedside_lamp }
+              data: { brightness_pct: 15, color_temp_kelvin: 2200, transition: 300 }
+            - action: assist_satellite.announce
+              target: { entity_id: assist_satellite.bedroom_voice }
+              data: { message: "One hour to bedtime. Time to put the screens away." }
+              continue_on_error: true
+  mode: queued
+
+- id: bedroom_night_path_light
+  alias: "Bedroom: dim amber path light on night motion"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.room_motion
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.sleep_mode
+      state: "on"
+    - condition: state
+      entity_id: light.bedside_lamp
+      state: "off"
+  actions:
+    - action: light.turn_on
+      target: { entity_id: light.bedside_lamp }
+      data: { brightness_pct: 1, color_temp_kelvin: 2200 }
+    - wait_for_trigger:
+        - trigger: state
+          entity_id: binary_sensor.room_motion
+          to: "off"
+          for: "00:02:00"
+      timeout: "00:15:00"
+    - action: light.turn_off
+      target: { entity_id: light.bedside_lamp }
+      data: { transition: 5 }
+  mode: restart
+
+- id: bedroom_away
+  alias: "Bedroom: everything off when I leave home"
+  triggers:
+    - trigger: state
+      entity_id: person.me
+      from: home
+      for: "00:10:00"
+  actions:
+    - action: light.turn_off
+      target: { entity_id: [light.ceiling, light.desk_lamp, light.bedside_lamp] }
+    - action: switch.turn_off
+      target: { entity_id: [switch.desk_power, switch.air_purifier] }
+      continue_on_error: true
+    - action: climate.turn_off
+      target: { entity_id: climate.bedroom_ac }
+      continue_on_error: true
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.work_mode }
+  mode: single

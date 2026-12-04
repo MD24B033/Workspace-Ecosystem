@@ -1,0 +1,3 @@
+# Optional voice cloning (XTTS v2). Slow on CPU. The XTTS model license is the
+# Coqui Public Model License (non-commercial use).
+coqui-tts>=0.24

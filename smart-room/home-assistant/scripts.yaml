@@ -1,0 +1,126 @@
+# ---------------------------------------------------------------
+# Bedroom workspace: scenes as scripts
+# Paste into /config/scripts.yaml (append to what's already there).
+# Rename entity IDs to match your devices (see README.md).
+# Expose these scripts to Assist / Alexa / Google to trigger them by voice.
+# ---------------------------------------------------------------
+
+start_work:
+  alias: Start work
+  icon: mdi:laptop
+  sequence:
+    - action: input_boolean.turn_on
+      target: { entity_id: input_boolean.work_mode }
+    - action: switch.turn_on
+      target: { entity_id: switch.desk_power }
+    - action: light.turn_on
+      target: { entity_id: light.desk_lamp }
+      data: { brightness_pct: 90, color_temp_kelvin: 4500, transition: 3 }
+    - action: light.turn_on
+      target: { entity_id: light.ceiling }
+      data: { brightness_pct: 85, color_temp_kelvin: 5000, transition: 3 }
+    - action: switch.turn_on
+      target: { entity_id: switch.air_purifier }
+      continue_on_error: true
+
+end_work:
+  alias: End work (shutdown ritual)
+  icon: mdi:briefcase-off
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.work_mode }
+    - action: timer.cancel
+      target: { entity_id: timer.focus }
+    - action: light.turn_off
+      target: { entity_id: light.desk_lamp }
+      data: { transition: 5 }
+    - action: switch.turn_off
+      target: { entity_id: switch.desk_power }
+    - action: light.turn_on
+      target: { entity_id: light.ceiling }
+      data: { brightness_pct: 50, color_temp_kelvin: 2700, transition: 30 }
+
+focus_mode:
+  alias: Focus mode (50 minutes)
+  icon: mdi:target
+  mode: restart
+  sequence:
+    - action: script.start_work
+    - action: timer.start
+      target: { entity_id: timer.focus }
+    - wait_for_trigger:
+        - trigger: event
+          event_type: timer.finished
+          event_data: { entity_id: timer.focus }
+    - action: assist_satellite.announce
+      target: { entity_id: assist_satellite.bedroom_voice }
+      data: { message: "Fifty minutes done. Stand up, stretch, and look out of the window for a minute." }
+      continue_on_error: true
+
+relax_mode:
+  alias: Relax
+  icon: mdi:sofa
+  sequence:
+    - action: light.turn_off
+      target: { entity_id: [light.desk_lamp] }
+    - action: light.turn_on
+      target: { entity_id: light.ceiling }
+      data: { brightness_pct: 25, color_temp_kelvin: 2400, transition: 10 }
+    - action: light.turn_on
+      target: { entity_id: light.bedside_lamp }
+      data: { brightness_pct: 40, color_temp_kelvin: 2200, transition: 10 }
+
+good_morning:
+  alias: Good morning
+  icon: mdi:weather-sunny
+  sequence:
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.sleep_mode }
+    - action: cover.open_cover
+      target: { entity_id: cover.curtains }
+      continue_on_error: true
+    - action: light.turn_on
+      target: { entity_id: light.ceiling }
+      data: { brightness_pct: 100, color_temp_kelvin: 5000, transition: 60 }
+    - if:
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: climate.bedroom_ac
+              state: "off"
+      then:
+        - action: climate.set_temperature
+          target: { entity_id: climate.bedroom_ac }
+          data:
+            temperature: "{{ states('input_number.day_ac_temp') | float }}"
+
+good_night:
+  alias: Good night
+  icon: mdi:weather-night
+  sequence:
+    - action: input_boolean.turn_on
+      target: { entity_id: input_boolean.sleep_mode }
+    - action: input_boolean.turn_off
+      target: { entity_id: input_boolean.work_mode }
+    - action: cover.close_cover
+      target: { entity_id: cover.curtains }
+      continue_on_error: true
+    - action: switch.turn_off
+      target: { entity_id: switch.desk_power }
+    - action: light.turn_off
+      target: { entity_id: [light.ceiling, light.desk_lamp] }
+      data: { transition: 5 }
+    - action: light.turn_off
+      target: { entity_id: light.bedside_lamp }
+      data: { transition: 60 }
+    - if:
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: climate.bedroom_ac
+              state: "off"
+      then:
+        - action: climate.set_temperature
+          target: { entity_id: climate.bedroom_ac }
+          data:
+            temperature: "{{ states('input_number.night_ac_temp') | float }}"

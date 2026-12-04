@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Room Automation</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--blue:#2c5b86;--blue-soft:#e4edf6;--red:#9b2f2f;--red-soft:#f8e3e3;--purple:#6a4c93;--purple-soft:#efe8f6;--code:#f1eee7}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--blue:#8ab8e0;--blue-soft:#1b2a38;--red:#e58a8a;--red-soft:#3a1f1f;--purple:#c3a8e8;--purple-soft:#2a2238;--code:#111714}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue)}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:6px 0 10px}
+h2{font-size:25px;margin:52px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:24px 0 6px}
+.lead{font-size:18px;color:var(--muted);max-width:780px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:22px 0}
+nav.toc ol{columns:2;column-gap:30px;margin:6px 0 0;padding-left:20px}
+@media (max-width:640px){nav.toc ol{columns:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h4{margin:0 0 4px;font-size:16px}
+.card small,.muted{color:var(--muted)}
+.card.rec{border:2px solid var(--accent)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;margin-bottom:6px}
+@media (prefers-color-scheme:dark){.badge{color:#0d1a13}}
+.tip{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
+.danger{background:var(--red-soft);border-left:4px solid var(--red);padding:12px 16px;border-radius:8px;margin:14px 0}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px;min-width:640px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+svg{max-width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+.recipe{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0}
+.recipe h4{margin:0 0 6px;font-size:16px}
+.recipe .when{color:var(--blue);font-weight:600}.recipe .then{color:var(--accent);font-weight:600}
+.voice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.voice div{background:var(--purple-soft);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.voice b{color:var(--purple)}
+.phase{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.phase>b{color:var(--accent)}
+@media (max-width:560px){.phase{grid-template-columns:1fr}}
+.sources li{font-size:14px;margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">← Back to the workspace hub</a>
+<div class="kicker">Report 04 · Automation &amp; voice control</div>
+<h1>Making the room run itself, and answer to your voice</h1>
+<p class="lead">This guide covers how to connect the room's lights, fan, AC, curtains, desk power and air to one controller. It then automates them around the health rules in the <a href="01-Design-Guide.html">design guide</a> (circadian light, fresh air, cool sleep, a hard end to the workday) and shows how to control any of it by voice.</p>
+
+<nav class="toc"><strong>Contents</strong><ol>
+<li><a href="#choose">Pick your system</a></li>
+<li><a href="#arch">How it all connects</a></li>
+<li><a href="#map">Device map of the room</a></li>
+<li><a href="#relays">Relays: the right way</a></li>
+<li><a href="#devices">What controls what</a></li>
+<li><a href="#auto">Automation recipes</a></li>
+<li><a href="#voice">Voice control</a></li>
+<li><a href="#safety">Safety &amp; reliability rules</a></li>
+<li><a href="#plan">Build plan &amp; shopping list</a></li>
+<li><a href="#files">Ready-made config files</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol></nav>
+
+<h2 id="choose">1. Pick your system</h2>
+<p>There are three realistic paths. All of them give you voice control; they differ in how much can be automated, how private it is, and how much tinkering it takes.</p>
+<div class="grid">
+  <div class="card"><h4>A · Alexa or Google Home only</h4><small><b>Easiest.</b> Use Wi-Fi/Matter bulbs and plugs plus an Echo or Nest speaker, with routines in the app. Fine for "turn off the lights", but it can't react to a CO₂ sensor, uses simple if/then rules, and stops when the internet drops.</small></div>
+  <div class="card rec"><span class="badge">RECOMMENDED</span><h4>B · Home Assistant hub + any voice</h4><small><b>Best balance.</b> A small always-on box (Home Assistant Green, Raspberry Pi 5, or an old mini PC) runs everything locally. It understands sensors, time, presence and conditions, and works offline. Use its own local voice assistant, or link Alexa or Google to it.</small></div>
+  <div class="card"><h4>C · DIY ESP32 + relay board</h4><small><b>Most hands-on.</b> ESP32 boards running ESPHome, driving relay modules and sensors, all managed by Home Assistant. It's cheap and fun, but <b>use it for low-voltage loads only</b> (LED strips, sensors, 12 V fans), unless a licensed electrician builds the mains side in a proper enclosure.</small></div>
+</div>
+<div class="tip">This guide assumes <b>option B</b>, with option C for the sensors. You can still say "Alexa…" or "Hey Google…" if you prefer those speakers, because Home Assistant can expose your devices to them.</div>
+
+<h2 id="arch">2. How it all connects</h2>
+<figure>
+<svg viewBox="0 0 900 520" role="img" aria-label="System architecture diagram">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <!-- hub -->
+  <rect x="330" y="200" width="240" height="110" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+  <text x="450" y="238" text-anchor="middle" font-size="18" font-weight="700">Home Assistant</text>
+  <text x="450" y="260" text-anchor="middle" font-size="13">the brain: automations, scenes,</text>
+  <text x="450" y="277" text-anchor="middle" font-size="13">schedules · runs locally</text>
+  <text x="450" y="296" text-anchor="middle" font-size="12" style="fill:var(--muted)">+ Zigbee USB dongle</text>
+  <!-- voice -->
+  <g>
+    <rect x="20" y="30" width="250" height="120" rx="14" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.5"/>
+    <text x="145" y="58" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--purple)">Voice &amp; control</text>
+    <text x="40" y="84" font-size="13">• Local voice speaker (Assist)</text>
+    <text x="40" y="104" font-size="13">• Alexa / Google (optional)</text>
+    <text x="40" y="124" font-size="13">• Phone app, wall switches</text>
+    <text x="40" y="142" font-size="13">• Scene buttons by bed &amp; desk</text>
+  </g>
+  <line x1="270" y1="110" x2="340" y2="205" stroke="var(--purple)" stroke-width="2" marker-end="url(#ar)" style="color:var(--purple)"/>
+  <!-- sensors -->
+  <g>
+    <rect x="630" y="30" width="250" height="140" rx="14" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
+    <text x="755" y="58" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--blue)">Sensors (inputs)</text>
+    <text x="650" y="84" font-size="13">• CO₂ / temp / humidity (ESP32)</text>
+    <text x="650" y="104" font-size="13">• Desk presence (mmWave)</text>
+    <text x="650" y="124" font-size="13">• Room motion · light level</text>
+    <text x="650" y="144" font-size="13">• Window &amp; door contacts</text>
+    <text x="650" y="162" font-size="13">• Phone (home/away, alarm)</text>
+  </g>
+  <line x1="630" y1="120" x2="560" y2="205" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)" style="color:var(--blue)"/>
+  <!-- outputs -->
+  <g font-size="13">
+    <rect x="20" y="370" width="200" height="130" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="120" y="396" text-anchor="middle" font-weight="700">Zigbee / Matter</text>
+    <text x="36" y="420">• Tunable-white bulbs</text><text x="36" y="440">• Desk &amp; bedside lamps</text><text x="36" y="460">• Curtain motor</text><text x="36" y="480">• Buttons, contacts</text>
+    <rect x="240" y="370" width="200" height="130" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="340" y="396" text-anchor="middle" font-weight="700">In-wall relays (Wi-Fi)</text>
+    <text x="256" y="420">• Ceiling light circuit</text><text x="256" y="440">• Exhaust fan</text><text x="256" y="460">• Ceiling fan on/off</text><text x="256" y="480">• Blind motor (2-ch)</text>
+    <rect x="460" y="370" width="200" height="130" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="560" y="396" text-anchor="middle" font-weight="700">Smart plugs</text>
+    <text x="476" y="420">• Monitor / desk power</text><text x="476" y="440">• Air purifier</text><text x="476" y="460">• Humidifier / heater</text><text x="476" y="480">  (all with energy meter)</text>
+    <rect x="680" y="370" width="200" height="130" rx="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="780" y="396" text-anchor="middle" font-weight="700">IR / Wi-Fi bridge</text>
+    <text x="696" y="420">• Air conditioner</text><text x="696" y="440">• BLDC fan speeds</text><text x="696" y="460">• TV / speaker</text><text x="696" y="480">  (IR blaster or native)</text>
+  </g>
+  <g stroke="var(--accent)" stroke-width="2" style="color:var(--accent)">
+    <line x1="380" y1="310" x2="140" y2="368" marker-end="url(#ar)"/>
+    <line x1="420" y1="310" x2="345" y2="368" marker-end="url(#ar)"/>
+    <line x1="480" y1="310" x2="555" y2="368" marker-end="url(#ar)"/>
+    <line x1="520" y1="310" x2="770" y2="368" marker-end="url(#ar)"/>
+  </g>
+  <text x="450" y="350" text-anchor="middle" font-size="12" style="fill:var(--muted)">commands go out ↓ · status comes back ↑</text>
+</svg>
+<figcaption>Inputs (voice, sensors) flow into the hub, which decides and commands the outputs. Everything keeps working if the internet goes down, except Alexa or Google voice.</figcaption>
+</figure>
+
+<h2 id="map">3. Device map of the room</h2>
+<p>This is layout A from the <a href="02-Floor-Planner.html">floor planner</a>, with every smart device placed. Adjust the positions to your real room.</p>
+<figure>
+<svg viewBox="0 0 820 520" role="img" aria-label="Device placement map">
+  <rect x="40" y="40" width="490" height="440" fill="none" stroke="currentColor" stroke-width="7" style="color:var(--ink)"/>
+  <rect x="250" y="34" width="190" height="12" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/><text x="345" y="28" text-anchor="middle" font-size="12">Window</text>
+  <path d="M68 480 A100 100 0 0 1 168 380" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="118" y="502" text-anchor="middle" font-size="12">Door</text>
+  <!-- furniture -->
+  <rect x="44" y="200" width="270" height="190" rx="5" fill="var(--blue-soft)" stroke="var(--blue)"/><text x="190" y="300" text-anchor="middle" font-size="14">Bed</text>
+  <rect x="44" y="150" width="60" height="50" fill="var(--warn-soft)" stroke="var(--warn)"/>
+  <rect x="446" y="62" width="80" height="165" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="486" y="150" text-anchor="middle" font-size="13" transform="rotate(-90 486 150)">Desk</text>
+  <circle cx="400" cy="140" r="30" fill="none" stroke="var(--accent)"/>
+  <rect x="314" y="196" width="110" height="38" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="369" y="220" text-anchor="middle" font-size="11">Shelf divider</text>
+  <rect x="370" y="400" width="156" height="76" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="448" y="442" text-anchor="middle" font-size="12">Wardrobe</text>
+  <!-- devices -->
+  <g font-size="12" font-weight="700">
+    <circle cx="285" cy="260" r="15" fill="#f5c542"/><text x="285" y="265" text-anchor="middle" style="fill:#1f2a24">1</text>
+    <circle cx="74" cy="175" r="13" fill="#f5c542"/><text x="74" y="180" text-anchor="middle" style="fill:#1f2a24">2</text>
+    <circle cx="470" cy="80" r="13" fill="#f5c542"/><text x="470" y="85" text-anchor="middle" style="fill:#1f2a24">3</text>
+    <circle cx="515" cy="190" r="13" fill="#9ad0f5"/><text x="515" y="195" text-anchor="middle" style="fill:#1f2a24">4</text>
+    <circle cx="430" cy="100" r="13" fill="#b9a3e3"/><text x="430" y="105" text-anchor="middle" style="fill:#1f2a24">5</text>
+    <circle cx="345" cy="60" r="13" fill="#9ad0f5"/><text x="345" y="65" text-anchor="middle" style="fill:#1f2a24">6</text>
+    <circle cx="410" cy="215" r="13" fill="#7fd1a1"/><text x="410" y="220" text-anchor="middle" style="fill:#1f2a24">7</text>
+    <circle cx="150" cy="380" r="13" fill="#f59a9a"/><text x="150" y="385" text-anchor="middle" style="fill:#1f2a24">8</text>
+    <circle cx="60" cy="430" r="13" fill="#f59a9a"/><text x="60" y="435" text-anchor="middle" style="fill:#1f2a24">9</text>
+    <circle cx="510" cy="300" r="13" fill="#9ad0f5"/><text x="510" y="305" text-anchor="middle" style="fill:#1f2a24">10</text>
+    <circle cx="420" cy="60" r="13" fill="#9ad0f5"/><text x="420" y="65" text-anchor="middle" style="fill:#1f2a24">11</text>
+    <circle cx="105" cy="225" r="13" fill="#b9a3e3"/><text x="105" y="230" text-anchor="middle" style="fill:#1f2a24">12</text>
+    <circle cx="300" cy="460" r="13" fill="#7fd1a1"/><text x="300" y="465" text-anchor="middle" style="fill:#1f2a24">13</text>
+    <circle cx="350" cy="300" r="15" fill="#f5c542"/><text x="350" y="305" text-anchor="middle" style="fill:#1f2a24">14</text>
+  </g>
+  <g font-size="12.5">
+    <text x="555" y="56" font-weight="700">Legend</text>
+    <text x="555" y="80">1 Ceiling light (tunable bulb + relay)</text>
+    <text x="555" y="100">2 Bedside lamp (warm, dimmable)</text>
+    <text x="555" y="120">3 Desk lamp / monitor light bar</text>
+    <text x="555" y="140">4 Desk presence sensor (mmWave)</text>
+    <text x="555" y="160">5 Smart plug: monitor + charger</text>
+    <text x="555" y="180">6 Curtain motor</text>
+    <text x="555" y="200">7 Air sensor: CO₂/temp/RH (eye</text>
+    <text x="568" y="216">height, away from window &amp; AC)</text>
+    <text x="555" y="236">8 Room motion (night path light)</text>
+    <text x="555" y="256">9 Door contact + wall switch relay</text>
+    <text x="555" y="276">10 AC (IR blaster faces it)</text>
+    <text x="555" y="296">11 Window contact sensor</text>
+    <text x="555" y="316">12 Voice speaker + scene button</text>
+    <text x="555" y="336">13 Air purifier on smart plug</text>
+    <text x="555" y="356">14 Ceiling fan (relay / IR)</text>
+    <text x="555" y="390" style="fill:var(--muted)">Yellow = light · Blue = sensor/AC</text>
+    <text x="555" y="408" style="fill:var(--muted)">Purple = control · Green = air</text>
+    <text x="555" y="426" style="fill:var(--muted)">Red = safety/night</text>
+  </g>
+</svg>
+<figcaption>Put the voice speaker by the bed or the desk, not next to the AC or fan, where noise ruins wake-word detection. Mount the CO₂ sensor about 1–1.5 m high and at least 1 m from where you breathe while asleep.</figcaption>
+</figure>
+
+<h2 id="relays">4. Relays: the right way</h2>
+<p>A relay is just an electrically-controlled switch. For a bedroom, use small <b>certified in-wall relay modules</b> (for example Shelly 1 / 1PM / 2PM Gen4, or Sonoff MINI) that fit behind your existing switch board. Avoid an open Arduino-style relay board on mains. In-wall modules are rated for the job, keep your normal wall switch working, and integrate natively with Home Assistant. Gen4 Shelly modules ship in Matter mode and can be switched to Zigbee.</p>
+
+<figure>
+<svg viewBox="0 0 880 300" role="img" aria-label="Relay behind switch concept">
+  <rect x="20" y="40" width="130" height="200" rx="12" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+  <text x="85" y="70" text-anchor="middle" font-size="14" font-weight="700">Mains supply</text>
+  <text x="85" y="110" text-anchor="middle" font-size="13" style="fill:var(--red)">L (live)</text>
+  <text x="85" y="200" text-anchor="middle" font-size="13" style="fill:var(--blue)">N (neutral)</text>
+  <rect x="330" y="70" width="190" height="150" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>
+  <text x="425" y="100" text-anchor="middle" font-size="15" font-weight="700">In-wall relay</text>
+  <text x="425" y="120" text-anchor="middle" font-size="12">(behind switch plate)</text>
+  <text x="350" y="150" font-size="12">L</text><text x="350" y="205" font-size="12">N</text>
+  <text x="490" y="150" font-size="12">O</text><text x="445" y="205" font-size="12">SW</text>
+  <line x1="150" y1="105" x2="340" y2="145" stroke="var(--red)" stroke-width="3"/>
+  <line x1="150" y1="195" x2="340" y2="200" stroke="var(--blue)" stroke-width="3"/>
+  <line x1="505" y1="145" x2="700" y2="145" stroke="var(--red)" stroke-width="3"/>
+  <circle cx="760" cy="150" r="40" fill="#fff4c2" stroke="var(--warn)" stroke-width="2"/>
+  <text x="760" y="155" text-anchor="middle" font-size="13" style="fill:#1f2a24">Light / fan</text>
+  <line x1="700" y1="145" x2="722" y2="145" stroke="var(--red)" stroke-width="3"/>
+  <path d="M150 195 C 500 280, 700 260, 760 190" fill="none" stroke="var(--blue)" stroke-width="3"/>
+  <rect x="400" y="250" width="110" height="40" rx="8" fill="var(--card)" stroke="var(--muted)"/>
+  <text x="455" y="275" text-anchor="middle" font-size="12">Wall switch</text>
+  <line x1="455" y1="220" x2="455" y2="250" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="600" y="40" font-size="13" font-weight="700">The wall switch becomes an input:</text>
+  <text x="600" y="60" font-size="12.5">the relay decides what happens, so</text>
+  <text x="600" y="78" font-size="12.5">voice, app, automations and the</text>
+  <text x="600" y="96" font-size="12.5">switch all work together.</text>
+</svg>
+<figcaption>Concept only. Most modules need a <b>neutral wire</b> at the switch box, which older Indian, UK and US installations often lack. An electrician can check this in minutes.</figcaption>
+</figure>
+
+<div class="warn"><b>Important trick: smart bulbs plus a relay.</b> If a relay cuts power to a smart bulb, the bulb goes offline and can't be dimmed or colour-tuned. Set the relay to <b>"detached" mode</b>. The wall switch then only sends a signal to Home Assistant, which toggles the bulb, and the bulb always stays powered. Use the relay to physically cut power only for "dumb" loads such as the exhaust fan or an ordinary bulb.</div>
+
+<div class="danger"><b>Mains electricity (230 V or 120 V) can kill or start fires.</b> Get in-wall relays, new circuits and anything inside a switch box installed by a licensed electrician. Keep DIY relay boards to low-voltage loads (≤ 24 V LED strips, USB fans, sensors). <b>Never put an air conditioner, geyser/water heater or room heater on a small relay or plug</b> unless it is explicitly rated for that load. Use the appliance's own Wi-Fi control or an IR blaster instead.</div>
+
+<h2 id="devices">5. What controls what</h2>
+<div class="tablewrap"><table>
+<tr><th>Thing in the room</th><th>Best way to make it smart</th><th>Why</th></tr>
+<tr><td>Ceiling light</td><td>Tunable-white Zigbee/Matter bulb (2700–6500 K) + in-wall relay in <b>detached</b> mode</td><td>Lets you change colour temperature through the day (circadian lighting), and the wall switch still works</td></tr>
+<tr><td>Desk lamp / light bar</td><td>Smart bulb or smart plug</td><td>Turns on automatically when you sit at the desk</td></tr>
+<tr><td>Bedside lamp</td><td>Warm, dimmable Zigbee bulb (down to 1 %)</td><td>Sunrise wake-up and amber evening light</td></tr>
+<tr><td>Ceiling fan</td><td>Relay for on/off. For speed: the fan's own Wi-Fi (many BLDC fans) or an IR/RF blaster</td><td>A relay can't do speeds safely. Use the fan's remote protocol for that</td></tr>
+<tr><td>Air conditioner</td><td>The AC's own Wi-Fi app integration, or an IR blaster (Broadlink, SwitchBot Hub)</td><td>Sets mode and temperature properly. Never switch an AC's power with a relay</td></tr>
+<tr><td>Exhaust fan / ventilation</td><td>In-wall relay (it's a simple on/off load)</td><td>Driven by the CO₂ sensor</td></tr>
+<tr><td>Curtains / blinds</td><td>Motorised curtain track (Zigbee/Matter), a retrofit curtain robot, or a 2-channel relay in cover mode for blind motors</td><td>Opening the curtains is your morning light alarm</td></tr>
+<tr><td>Monitor, speakers, chargers</td><td>Smart plug with energy metering</td><td>Shutdown ritual cuts power. Power draw shows when you're working</td></tr>
+<tr><td>Air purifier / humidifier</td><td>Native integration if it has one, or a smart plug if it resumes on power</td><td>Runs only when the air needs it</td></tr>
+<tr><td>Air quality</td><td>ESP32 + Sensirion SCD41 (ESPHome), or a ready-made AirGradient / Aranet / SCD41 module</td><td>Real NDIR CO₂ plus temperature and humidity. It drives the fresh-air automations</td></tr>
+<tr><td>Presence</td><td>mmWave sensor (LD2410 on ESPHome, or Aqara FP2) aimed at the chair</td><td>Detects you sitting still, which PIR motion sensors can't</td></tr>
+</table></div>
+
+<h2 id="auto">6. Automation recipes</h2>
+<p>Each recipe below is already written as a working Home Assistant automation in the <a href="#files">config files</a>.</p>
+
+<div class="recipe"><h4>☀️ Sunrise wake-up</h4><span class="when">When:</span> 30 min before your wake time (a time picker in Home Assistant) · <span class="then">Then:</span> the bedside lamp fades from 1 % amber up to 100 % warm white. At wake time the curtains open, the ceiling light goes to 5000 K, and the AC switches from sleep temperature to day temperature.</div>
+<div class="recipe"><h4>💻 Work mode (automatic)</h4><span class="when">When:</span> you sit at the desk for 2 minutes on a weekday during work hours, or say "start work" · <span class="then">Then:</span> the desk lamp comes on, the ceiling goes to 4500–5000 K at 80–100 %, the monitor plug switches on, and the purifier goes to auto.</div>
+<div class="recipe"><h4>🧍 Move reminder</h4><span class="when">When:</span> you've been at the desk for 45 minutes straight · <span class="then">Then:</span> the voice speaker says "Time to stand and stretch," and the desk lamp pulses once. It won't repeat until you've stood up.</div>
+<div class="recipe"><h4>🌬️ Fresh-air guard</h4><span class="when">When:</span> CO₂ is above 1,000 ppm for 5 minutes · <span class="then">Then:</span> the exhaust fan turns on (or you get a phone message, "Open the window: CO₂ is 1,240 ppm"). It turns off once CO₂ is below 750 ppm. The gap between the two thresholds stops it flicking on and off.</div>
+<div class="recipe"><h4>💧 Humidity guard</h4><span class="when">When:</span> humidity is above 62 % for 15 minutes · <span class="then">Then:</span> the AC switches to dry mode (or the dehumidifier plug turns on) until humidity drops below 55 %.</div>
+<div class="recipe"><h4>🪟 Window open → AC off</h4><span class="when">When:</span> the window is open for 2 minutes while the AC is running · <span class="then">Then:</span> the AC turns off and a voice announcement explains why. This saves energy.</div>
+<div class="recipe"><h4>🔚 Shutdown ritual</h4><span class="when">When:</span> you say "end work", or it's 7 pm and the desk has been empty for 20 minutes · <span class="then">Then:</span> the monitor plug turns off, the desk lamp turns off, and the room changes to 2700 K at 50 % ("the room becomes a bedroom").</div>
+<div class="recipe"><h4>🌇 Evening wind-down</h4><span class="when">When:</span> 2 hours before bedtime · <span class="then">Then:</span> all lights shift to 2200–2400 K and ≤ 30 %, and the ceiling light is capped. One hour before bed, the bedside lamp alone is at 15 %.</div>
+<div class="recipe"><h4>🌙 Good night</h4><span class="when">When:</span> you say "good night" or press the bedside button · <span class="then">Then:</span> all lights turn off, the curtains close, the AC goes to sleep temperature (or the fan to low), the monitor and other standby plugs turn off, and sleep mode starts.</div>
+<div class="recipe"><h4>🕯️ Night path light</h4><span class="when">When:</span> motion is detected while sleep mode is on · <span class="then">Then:</span> the bedside lamp comes on at 1 % amber for 2 minutes. It's enough to see by without waking your body clock.</div>
+<div class="recipe"><h4>🚪 Away</h4><span class="when">When:</span> your phone leaves home · <span class="then">Then:</span> everything turns off and the AC goes to eco mode. When you're heading back, it pre-cools the room.</div>
+
+<div class="tip"><b>Smoother circadian lighting:</b> the popular community add-on <i>Adaptive Lighting</i> (installed through HACS) continuously adjusts brightness and colour temperature to the sun. You can use it in place of the time-based lighting recipes.</div>
+
+<h2 id="voice">7. Voice control</h2>
+<div class="grid">
+  <div class="card rec"><span class="badge">PRIVATE · OFFLINE</span><h4>Home Assistant Assist</h4><small>Use the Home Assistant Voice speaker (about US$59, ESP32-S3 with an XMOS audio chip) or your phone. Speech can be processed fully locally on a strong enough hub, or through Home Assistant Cloud. It can optionally connect to an AI model for natural phrasing.</small></div>
+  <div class="card"><h4>Alexa / Google Home</h4><small>These have the best microphones and work with very natural language. Link them to Home Assistant through Home Assistant Cloud or a Matter bridge. They need the internet.</small></div>
+  <div class="card"><h4>Siri (iPhone)</h4><small>Use the HomeKit Bridge integration in Home Assistant. Then "Hey Siri, good night" works from your phone or watch.</small></div>
+</div>
+<h3>Commands you'll have</h3>
+<div class="voice">
+  <div><b>"Start work"</b> → work mode</div>
+  <div><b>"End work"</b> → shutdown ritual</div>
+  <div><b>"Good night"</b> → sleep scene</div>
+  <div><b>"Good morning"</b> → curtains + day light</div>
+  <div><b>"Focus mode"</b> → bright cool light, 50-min timer</div>
+  <div><b>"Movie / relax"</b> → dim warm light, fan low</div>
+  <div><b>"What's the air like?"</b> → CO₂, temp, humidity</div>
+  <div><b>"Set the AC to 25"</b></div>
+  <div><b>"Open / close the curtains"</b></div>
+  <div><b>"Turn the desk lamp to 60 percent"</b></div>
+  <div><b>"Turn on the exhaust fan"</b></div>
+  <div><b>"Set wake-up to 6:45"</b></div>
+</div>
+<div class="tip">Give every device a short, unique, easy-to-say name ("desk lamp", "ceiling light", "curtains") and put it in an Area called "Bedroom". Then "turn off the lights" works for the whole room.</div>
+
+<h2 id="safety">8. Safety &amp; reliability rules</h2>
+<ul>
+  <li><b>Physical controls always work.</b> Every light keeps a working wall switch, and the curtains still open by hand.</li>
+  <li><b>Fail safe, not fail smart.</b> If the hub dies, the room should behave like a normal room. Never automate a heater with no manual off switch or overheat protection.</li>
+  <li><b>Local first.</b> Prefer Zigbee, Matter, ESPHome and Shelly (local) over cloud-only Wi-Fi gadgets that need a company's server to work.</li>
+  <li><b>Keep automations in check.</b> Every automation should have an "off" path. Add a <code>Sleep mode</code> switch so daytime automations never fire at night.</li>
+  <li><b>Back it up.</b> Turn on automatic Home Assistant backups, and copy them to this laptop.</li>
+  <li><b>Network hygiene:</b> put IoT devices on a guest or IoT Wi-Fi network if your router supports it, change default passwords, and keep firmware updated.</li>
+  <li><b>Fire safety:</b> no smart plug under the bed or behind a curtain. Don't daisy-chain power strips.</li>
+</ul>
+
+<h2 id="plan">9. Build plan &amp; shopping list</h2>
+<div class="phase"><b>Phase 1<br>No wiring<br>(a weekend)</b><div>Hub (Home Assistant Green, or a Pi 5 with SSD) + Zigbee USB dongle · 3 tunable or warm Zigbee bulbs · 2 energy-metering smart plugs · IR blaster for the AC and fan · CO₂ sensor (ESP32 + SCD41) · a voice speaker or your phone · 1 scene button by the bed. <b>Result:</b> voice control, circadian lighting, CO₂ alerts, good-night and work scenes.</div></div>
+<div class="phase"><b>Phase 2<br>Electrician<br>(one visit)</b><div>In-wall relays behind the ceiling light switch (detached mode), the exhaust fan and the ceiling fan · a neutral wire where it's missing · a curtain motor or track. <b>Result:</b> automatic ventilation, curtains as a morning light alarm, wall switches that work with the system.</div></div>
+<div class="phase"><b>Phase 3<br>Refine</b><div>mmWave desk presence · window and door contacts · night motion · Adaptive Lighting · a dashboard on an old phone or tablet by the door. Review one week of the CO₂ and sleep log and tune the thresholds.</div></div>
+
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Qty</th><th>Notes</th><th>Phase</th></tr>
+<tr><td>Home Assistant Green, Raspberry Pi 5 (4 GB+, SSD) or a spare mini PC</td><td>1</td><td>A mini PC or N100 box is needed for fast fully-local voice</td><td>1</td></tr>
+<tr><td>Zigbee USB coordinator (e.g. SONOFF ZBDongle, HA Connect ZBT-1)</td><td>1</td><td>Use a USB extension cable to keep it away from the hub's interference</td><td>1</td></tr>
+<tr><td>Tunable-white Zigbee/Matter bulbs</td><td>2–3</td><td>Check the bulb base (B22/E27) and the lumens (800+ for the ceiling)</td><td>1</td></tr>
+<tr><td>Smart plugs with energy metering (Zigbee or local Wi-Fi)</td><td>2–3</td><td>Check the current rating against what you plug in</td><td>1</td></tr>
+<tr><td>IR blaster (Broadlink RM4 Mini / SwitchBot Hub)</td><td>1</td><td>Needs line of sight to the AC and fan</td><td>1</td></tr>
+<tr><td>ESP32 board + Sensirion SCD41 (+ BH1750 lux, + LD2410 mmWave)</td><td>1 set</td><td>About 1–2 hours of soldering. Or buy a ready-made SCD41 / AirGradient unit</td><td>1</td></tr>
+<tr><td>Voice speaker (Home Assistant Voice) or Echo / Nest</td><td>1</td><td>Place it away from fan and AC noise</td><td>1</td></tr>
+<tr><td>Zigbee scene button</td><td>1–2</td><td>Bedside "good night"; desk "work / end work"</td><td>1</td></tr>
+<tr><td>In-wall relay modules (Shelly 1 Gen4 / 1PM / 2PM, Sonoff MINI)</td><td>2–3</td><td><b>Electrician install</b>. Needs a neutral wire</td><td>2</td></tr>
+<tr><td>Motorised curtain track or curtain robot</td><td>1</td><td>Measure the rail type and length first</td><td>2</td></tr>
+<tr><td>Window / door contact sensors, motion sensor</td><td>2 + 1</td><td>Zigbee, with coin-cell batteries</td><td>3</td></tr>
+</table></div>
+
+<h2 id="files">10. Ready-made config files</h2>
+<p>The <code>smart-room</code> folder next to this page contains files you can copy into Home Assistant:</p>
+<ul>
+  <li><code>smart-room/README.md</code>: setup steps and the list of entity names to rename.</li>
+  <li><code>smart-room/home-assistant/helpers.yaml</code>: wake time, bedtime, work mode and sleep mode switches.</li>
+  <li><code>smart-room/home-assistant/scripts.yaml</code>: scenes (work, end work, good night, good morning, relax, focus, air report).</li>
+  <li><code>smart-room/home-assistant/automations.yaml</code>: all the recipes above.</li>
+  <li><code>smart-room/home-assistant/custom_sentences/en/bedroom.yaml</code>: custom voice phrases for Assist.</li>
+  <li><code>smart-room/esphome/bedroom-air.yaml</code>: firmware for the ESP32 air, light and presence sensor.</li>
+</ul>
+<div class="warn">The entity names in these files (for example <code>light.ceiling</code>) are placeholders. After pairing your devices, rename them in Home Assistant to match, or find and replace them in the files. Check each automation in the Home Assistant editor before enabling it.</div>
+
+<h2 id="sources">11. Sources</h2>
+<ul class="sources">
+  <li>Home Assistant Voice Preview Edition: <a href="https://www.home-assistant.io/voice-pe/">home-assistant.io/voice-pe</a></li>
+  <li>Assist: voice control in Home Assistant: <a href="https://www.home-assistant.io/voice_control/">home-assistant.io/voice_control</a></li>
+  <li>Voice chapter 10 &amp; 11 (2025): <a href="https://www.home-assistant.io/blog/2025/06/25/voice-chapter-10/">blog</a> · <a href="https://www.home-assistant.io/blog/2025/10/22/voice-chapter-11">blog</a></li>
+  <li>AI in Home Assistant (2025): <a href="https://www.home-assistant.io/blog/2025/09/11/ai-in-home-assistant">blog</a></li>
+  <li>Shelly 2PM Gen4 (switch and cover profiles, Matter/Zigbee): <a href="https://www.shelly.com/products/shelly-2pm-gen4">shelly.com</a> · <a href="https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen4/Shelly2PMG4">API docs</a></li>
+  <li>Community reports on Shelly Gen4 Zigbee mode: <a href="https://community.home-assistant.io/t/shelly-gen4-zigbee-mode/888242?page=3">HA community</a></li>
+  <li>ESPHome SCD4x component: <a href="https://esphome.io/components/sensor/scd4x/">esphome.io</a></li>
+  <li>CO₂-controlled ventilation pattern with ESPHome: <a href="https://esp32.co.uk/esp32-co2-controlled-ventilation-esphome-home-assistant/">esp32.co.uk</a></li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Words and names you say often, one per line. They bias speech recognition
+# towards spelling them correctly. Keep it under ~60 entries.
+Aria
+Coach
+Alfred
+Dost
+Home Assistant
+Hinglish
+CO2
+Ollama

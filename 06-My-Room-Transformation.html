@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Room Plan</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--red:#b3261e;--red-soft:#f8e3e3;--blue:#2c5b86;--blue-soft:#e4edf6;--purple:#6a4c93;--purple-soft:#efe8f6;--wood:#6b2f2a;--paper:#fffdf8;--code:#f1eee7}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--red:#f08a80;--red-soft:#3a1f1f;--blue:#8ab8e0;--blue-soft:#1b2a38;--purple:#c3a8e8;--purple-soft:#2a2238;--wood:#c98a7f;--paper:#18201c;--code:#111714}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue)}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:6px 0 10px}
+h2{font-size:24px;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:22px 0 6px}
+.lead{font-size:18px;color:var(--muted);max-width:820px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:20px 0}
+nav.toc ol{columns:2;margin:6px 0 0;padding-left:20px} @media (max-width:640px){nav.toc ol{columns:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h4{margin:0 0 4px}
+.card small{color:var(--muted)}
+.good{border-left:4px solid var(--accent)} .bad{border-left:4px solid var(--red)}
+.tip{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
+figure{margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+figure svg{min-width:760px;width:100%;height:auto;display:block}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+svg text{fill:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px;min-width:680px;margin:10px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.sub td{font-weight:700;background:var(--accent-soft)}
+tr.total td{font-weight:700;background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){tr.total td{color:#0d1a13}}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sw{width:120px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);font-size:12.5px}
+.sw div{height:56px}
+.sw span{display:block;padding:6px 8px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.step b.num{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+@media (prefers-color-scheme:dark){.step b.num{color:#0d1a13}}
+ul.check{list-style:none;padding-left:0} ul.check li{padding-left:24px;position:relative;margin:4px 0}
+ul.check li::before{content:"✓";position:absolute;left:2px;color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">← Back to the workspace hub</a>
+<div class="kicker">Report 06 · Your actual room</div>
+<h1>Transforming your room: from "bed in the middle of everything" to three clean zones</h1>
+<p class="lead">This plan is based on your two photos. Your room is long and narrow, with a window at each end, which is a gift: it splits naturally into a <b>work end</b>, a <b>sleep middle</b> and a <b>dressing/entry end</b>, and two windows mean real cross-ventilation. Most of the change is free (moving things, clearing things). The rest is a modest budget, plus the technical system we've already built, now fitted to this exact room.</p>
+
+<nav class="toc"><strong>Contents</strong><ol>
+<li><a href="#see">What I see in the photos</a></li>
+<li><a href="#layout">Before → after layout</a></li>
+<li><a href="#zones">Zone by zone</a></li>
+<li><a href="#mosquito">Mosquitoes + fresh air (one fix for both)</a></li>
+<li><a href="#look">Colours, curtains &amp; light</a></li>
+<li><a href="#storage">Clearing the clutter</a></li>
+<li><a href="#tech">The technical system for this room</a></li>
+<li><a href="#wiring">Wiring &amp; install plan</a></li>
+<li><a href="#plan">Step-by-step plan</a></li>
+<li><a href="#budget">Budget</a></li>
+<li><a href="#measure">Measure these to confirm</a></li>
+</ol></nav>
+
+<h2 id="see">1. What I see in the photos</h2>
+<div class="grid">
+  <div class="card good"><h4>Already good</h4><small>
+  · Two windows at opposite ends: perfect for cross-ventilation at night (CO₂).<br>
+  · Bed head against a solid wall (the wood panel), with a view toward the door.<br>
+  · Big, light floor tiles, so the room can feel spacious once cleared.<br>
+  · The dark wood panel is a strong, warm feature wall.<br>
+  · Built-in clothes alcove, an almirah with a mirror, and an open shelf: there's already storage.</small></div>
+  <div class="card bad"><h4>Working against you</h4><small>
+  · <b>Desk faces the window:</b> the screen is backlit, causing eye strain, and video calls show you as a silhouette.<br>
+  · <b>The mosquito net is strung across the room on wires and hooks.</b> It dominates the space and can't stay up neatly.<br>
+  · <b>The bed is the room's storage:</b> bags, bottles, clothes. The brain never reads it as "sleep only".<br>
+  · Heavy maroon curtains make the work end dark by day.<br>
+  · The open clothes alcove and suitcases are visual noise right at the entrance.<br>
+  · Bare tiles and walls make the room echoey and cold underfoot.<br>
+  · The desk can be seen directly from the bed.</small></div>
+</div>
+
+<h2 id="layout">2. Before → after layout</h2>
+<p>Dimensions are <b>estimated from the photos (about 3.2 m × 5.6 m)</b>. Measure the room (section 11) and load the "Your room" preset in the <a href="02-Floor-Planner.html">floor planner</a> to adjust it to the centimetre.</p>
+<figure>
+<svg viewBox="0 0 980 620" role="img" aria-label="Before and after floor plans">
+  <defs><pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
+  <!-- BEFORE -->
+  <text x="190" y="24" text-anchor="middle" font-size="16" font-weight="700">BEFORE (from photos)</text>
+  <g transform="translate(30,40)">
+    <rect width="320" height="560" fill="url(#tile)" stroke="var(--ink)" stroke-width="5" style="color:var(--ink)"/>
+    <rect x="60" y="-4" width="130" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/><text x="125" y="-10" text-anchor="middle" font-size="11">window (maroon curtains)</text>
+    <rect x="170" y="556" width="100" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/><text x="220" y="582" text-anchor="middle" font-size="11">window (beige)</text>
+    <rect x="316" y="40" width="8" height="330" fill="var(--wood)"/><text x="335" y="200" font-size="11" transform="rotate(90 335 200)">dark wood panel</text>
+    <path d="M0 430 A85 85 0 0 1 85 515" fill="none" stroke="var(--warn)" stroke-dasharray="4 3"/><text x="8" y="425" font-size="11">door</text>
+    <rect x="20" y="10" width="140" height="60" rx="3" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="90" y="44" text-anchor="middle" font-size="11">desk → facing window ✕</text>
+    <rect x="235" y="8" width="80" height="40" fill="#e6d7bf" stroke="var(--ink)"/><text x="275" y="32" text-anchor="middle" font-size="10" style="fill:#1f2a24">open shelf</text>
+    <rect x="117" y="190" width="200" height="185" rx="4" fill="#f3e2a0" stroke="var(--ink)"/><text x="215" y="285" text-anchor="middle" font-size="12" style="fill:#1f2a24">bed + clutter</text>
+    <path d="M0 160 L317 210 M0 420 L317 360" stroke="var(--red)" stroke-dasharray="5 4"/><text x="10" y="155" font-size="10" style="fill:var(--red)">net wires ✕</text>
+    <rect x="258" y="420" width="60" height="120" fill="#5a3a30" stroke="var(--ink)"/><text x="288" y="485" text-anchor="middle" font-size="10" style="fill:#fff" transform="rotate(-90 288 485)">almirah</text>
+    <rect x="95" y="505" width="120" height="52" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="155" y="535" text-anchor="middle" font-size="10">open clothes alcove</text>
+    <rect x="175" y="470" width="60" height="30" fill="#333"/><text x="205" y="465" text-anchor="middle" font-size="10">suitcases</text>
+    <circle cx="160" cy="280" r="40" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="160" y="235" text-anchor="middle" font-size="10" style="fill:var(--muted)">fan</text>
+  </g>
+  <!-- AFTER -->
+  <text x="740" y="24" text-anchor="middle" font-size="16" font-weight="700">AFTER (recommended)</text>
+  <g transform="translate(580,40)">
+    <rect width="320" height="560" fill="url(#tile)" stroke="var(--ink)" stroke-width="5" style="color:var(--ink)"/>
+    <rect x="60" y="-4" width="130" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/>
+    <rect x="170" y="556" width="100" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/>
+    <rect x="316" y="40" width="8" height="330" fill="var(--wood)"/>
+    <path d="M0 430 A85 85 0 0 1 85 515" fill="none" stroke="var(--warn)" stroke-dasharray="4 3"/>
+    <!-- work zone -->
+    <rect x="4" y="4" width="312" height="158" rx="8" fill="var(--accent-soft)" opacity=".55"/>
+    <rect x="0" y="20" width="70" height="140" rx="3" fill="#d6e6d8" stroke="var(--accent)" stroke-width="2"/><rect x="0" y="20" width="8" height="140" fill="var(--accent)"/>
+    <text x="38" y="95" text-anchor="middle" font-size="11" transform="rotate(-90 38 95)" style="fill:#1f2a24">desk, side-on ✓</text>
+    <circle cx="110" cy="95" r="26" fill="#b9cfc0" stroke="var(--ink)"/><text x="110" y="99" text-anchor="middle" font-size="10" style="fill:#1f2a24">chair</text>
+    <rect x="240" y="0" width="80" height="30" fill="#e6d7bf" stroke="var(--ink)"/><text x="280" y="20" text-anchor="middle" font-size="10" style="fill:#1f2a24">open shelf</text>
+    <circle cx="295" cy="60" r="14" fill="#a8d5b1" stroke="var(--ink)"/>
+    <text x="200" y="120" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--accent)">WORK</text>
+    <!-- divider -->
+    <rect x="80" y="165" width="80" height="30" fill="#e6d7bf" stroke="var(--ink)" stroke-width="2"/><text x="120" y="184" text-anchor="middle" font-size="9.5" style="fill:#1f2a24">low divider shelf</text>
+    <!-- sleep -->
+    <rect x="117" y="200" width="203" height="183" rx="5" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+    <rect x="310" y="200" width="10" height="183" fill="var(--blue)"/>
+    <rect x="284" y="212" width="22" height="70" rx="5" fill="#fff" opacity=".85"/><rect x="284" y="300" width="22" height="70" rx="5" fill="#fff" opacity=".85"/>
+    <rect x="275" y="158" width="45" height="40" fill="#e6d7bf" stroke="var(--ink)"/><rect x="275" y="388" width="45" height="40" fill="#e6d7bf" stroke="var(--ink)"/>
+    <text x="200" y="296" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--blue)">SLEEP</text>
+    <text x="200" y="314" text-anchor="middle" font-size="10">bed clear · LED strip on panel</text>
+    <rect x="30" y="215" width="80" height="190" rx="6" fill="#efe6f3" opacity=".8" stroke="var(--purple)" stroke-dasharray="4 3"/><text x="70" y="315" text-anchor="middle" font-size="10" transform="rotate(-90 70 315)">rug + stretch spot</text>
+    <!-- dress -->
+    <rect x="4" y="440" width="312" height="116" rx="8" fill="var(--warn-soft)" opacity=".6"/>
+    <rect x="258" y="435" width="60" height="120" fill="#5a3a30" stroke="var(--ink)"/>
+    <rect x="95" y="505" width="120" height="52" fill="var(--card)" stroke="var(--warn)" stroke-width="2"/><text x="155" y="528" text-anchor="middle" font-size="10">alcove + curtain</text><text x="155" y="542" text-anchor="middle" font-size="10">+ suitcases on top</text>
+    <text x="175" y="475" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--warn)">DRESS / ENTRY</text>
+  </g>
+</svg>
+<figcaption>The big moves: turn the desk side-on to its window, put a low shelf between the desk and the bed, take the net off the walls, keep the bed for sleeping only, and close the clothes alcove with a curtain.</figcaption>
+</figure>
+
+<h2 id="zones">3. Zone by zone</h2>
+<h3>Work end (maroon-curtain window)</h3>
+<ul class="check">
+  <li><b>Rotate the desk to run along the left wall</b>, beside the window, so daylight falls from the side. The monitor goes against the wall. Your face is lit from the window on video calls.</li>
+  <li><b>Laptop stand, external keyboard and mouse, or a monitor at eye level.</b> Check the red office chair's height: feet flat, elbows at desk height (guide §4).</li>
+  <li>Put a <b>low open shelf (80–100 cm tall) at the foot end of the bed</b> as a divider. From the bed you see books and a plant, not your work. The existing light-wood shelf could do this job.</li>
+  <li>The wall above the desk gets the <b>pinboard/whiteboard</b>. Move the whiteboard-style drawing off the bed's panel wall, so work stays at the work end.</li>
+  <li>Cables: a cable tray under the desk and one surge-protected strip on the smart plug (<code>desk_power</code>).</li>
+</ul>
+<h3>Sleep middle (wood-panel wall)</h3>
+<ul class="check">
+  <li><b>The bed is for sleeping only:</b> bottles, bags and clothes each get a home (section 6). Make the bed every morning; it takes 2 minutes and the room looks finished.</li>
+  <li><b>Use the dark panel as a headboard feature:</b> a warm LED strip along its top or behind the bed washes the wood in light. It's beautiful in the evening and the right colour for sleep (2700 K and below).</li>
+  <li>A small bedside table and lamp on each side (or a wall-mounted reading light on the panel), plus a phone charging spot <b>away</b> from the bed, at the desk.</li>
+  <li>A rug (160×230) on the walkway side of the bed: warm feet, much less echo.</li>
+</ul>
+<h3>Dress / entry end (beige-curtain window, door)</h3>
+<ul class="check">
+  <li><b>Hang a floor-to-ceiling curtain across the clothes alcove</b> (tension rod or ceiling track). The clutter instantly disappears.</li>
+  <li><b>Suitcases go on the top shelf of the alcove, or under the bed</b> (in a zip bag), never on the floor.</li>
+  <li>A hook rail by the door for the day's bag and keys, so nothing lands on the bed.</li>
+  <li>Keep 90 cm clear from the door to the bed and the desk.</li>
+</ul>
+
+<h2 id="mosquito">4. Mosquitoes + fresh air: one fix for both</h2>
+<div class="tip"><b>Fit insect mesh on both windows (and the door), then retire the strung-up net.</b> That one change solves three things:
+<ul>
+<li>No more wires and hooks across the room.</li>
+<li>You can sleep with both windows open a crack, getting the cross-ventilation that keeps CO₂ under 1,000 ppm (guide §6), without inviting dengue mosquitoes in.</li>
+<li>The room looks calm and open.</li>
+</ul>
+Options: magnetic or Velcro DIY mesh (₹500–1,500 per window), or fitted aluminium roller/pleated screens (₹3,000–6,000 per window, best). For the door, a magnetic curtain mesh (₹800–2,000).</div>
+<p>If you still want a net (peak monsoon), use a <b>ceiling-hook "dome" net</b> on one hook above the bed, or a bed-frame net on poles. It can be lifted up in the day, with no wires across the walls.</p>
+
+<h2 id="look">5. Colours, curtains &amp; light</h2>
+<p>Work <i>with</i> the dark wood panel, not against it: keep it as the one dark, warm wall, and make everything else light and calm.</p>
+<div class="swatches">
+  <div class="sw"><div style="background:#6b2f2a"></div><span>Wood panel (keep)</span></div>
+  <div class="sw"><div style="background:#f4f1ea"></div><span>Walls: warm white</span></div>
+  <div class="sw"><div style="background:#d9cdb8"></div><span>Linen / sand textiles</span></div>
+  <div class="sw"><div style="background:#7d9a83"></div><span>Sage accents</span></div>
+  <div class="sw"><div style="background:#c9733f"></div><span>Terracotta (1–2 small touches)</span></div>
+</div>
+<ul class="check">
+  <li><b>Curtains, double layer on both windows:</b> a light sheer (linen/cotton) for daytime light and privacy, plus a blackout layer for sleep. At the work end, swap the maroon for sand/sage blackout. Keep the maroon as the blackout if you like it, but add the sheer in front so daytime isn't dark.</li>
+  <li><b>Bedding:</b> plain light cotton (white, sand or sage) instead of busy yellow prints. The bed is the biggest surface in the room; calm bedding makes the whole room calmer.</li>
+  <li><b>Lighting layers:</b>
+    <ul>
+      <li>Tunable smart bulb(s) in the ceiling fixture: cool white by day, warm after sunset.</li>
+      <li>A desk lamp.</li>
+      <li>The warm LED strip on the panel.</li>
+      <li>A bedside lamp.</li>
+    </ul>
+    All of them are controlled by voice and the dashboard.</li>
+  <li>2–3 easy plants: pothos on the open shelf, a snake plant near the work window, a ZZ plant by the door.</li>
+</ul>
+
+<h2 id="storage">6. Clearing the clutter (free, one evening)</h2>
+<div class="tablewrap"><table>
+<tr><th>Thing</th><th>New home</th></tr>
+<tr><td>Water bottles, chargers on the bed</td><td>Bedside table (one bottle). Chargers go to the desk.</td></tr>
+<tr><td>Bags, laptop bag</td><td>Hook by the door, or the desk's side</td></tr>
+<tr><td>Clothes on the bed</td><td>Clean: alcove/almirah. Worn-once: a "second-wear" hook inside the alcove. Dirty: a lidded laundry basket in the alcove.</td></tr>
+<tr><td>Suitcases</td><td>Top of the alcove, or under the bed</td></tr>
+<tr><td>Papers, books</td><td>Desk drawer and the open shelf</td></tr>
+<tr><td>Strings, wall hooks, old net</td><td>Remove. Fill the holes with white putty.</td></tr>
+</table></div>
+
+<h2 id="tech">7. The technical system, fitted to this room</h2>
+<figure>
+<svg viewBox="0 0 900 640" role="img" aria-label="Device placement in your room">
+  <g transform="translate(40,40)">
+    <rect width="320" height="560" fill="none" stroke="var(--ink)" stroke-width="5"/>
+    <rect x="60" y="-4" width="130" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/>
+    <rect x="170" y="556" width="100" height="8" fill="var(--blue-soft)" stroke="var(--blue)"/>
+    <rect x="316" y="40" width="8" height="330" fill="var(--wood)"/>
+    <rect x="0" y="20" width="70" height="140" fill="#d6e6d8" stroke="var(--ink)" opacity=".6"/>
+    <rect x="117" y="200" width="203" height="183" fill="var(--blue-soft)" stroke="var(--ink)" opacity=".6"/>
+    <rect x="80" y="165" width="80" height="30" fill="#e6d7bf" stroke="var(--ink)" opacity=".6"/>
+    <rect x="258" y="435" width="60" height="120" fill="#5a3a30" opacity=".5"/>
+    <rect x="95" y="505" width="120" height="52" fill="var(--warn-soft)" stroke="var(--warn)" opacity=".7"/>
+    <path d="M0 430 A85 85 0 0 1 85 515" fill="none" stroke="var(--warn)" stroke-dasharray="4 3"/>
+    <g font-size="12" font-weight="700">
+      <circle cx="160" cy="280" r="14" fill="#f5c542"/><text x="160" y="285" text-anchor="middle" style="fill:#1f2a24">1</text>
+      <circle cx="160" cy="250" r="12" fill="#9ad0f5"/><text x="160" y="255" text-anchor="middle" style="fill:#1f2a24">2</text>
+      <circle cx="314" cy="290" r="12" fill="#f5c542"/><text x="314" y="295" text-anchor="middle" style="fill:#1f2a24">3</text>
+      <circle cx="20" cy="40" r="12" fill="#f5c542"/><text x="20" y="45" text-anchor="middle" style="fill:#1f2a24">4</text>
+      <circle cx="297" cy="178" r="12" fill="#f5c542"/><text x="297" y="183" text-anchor="middle" style="fill:#1f2a24">5</text>
+      <circle cx="270" cy="14" r="12" fill="#9ad0f5"/><text x="270" y="19" text-anchor="middle" style="fill:#1f2a24">6</text>
+      <circle cx="50" cy="140" r="12" fill="#b9a3e3"/><text x="50" y="145" text-anchor="middle" style="fill:#1f2a24">7</text>
+      <circle cx="120" cy="180" r="12" fill="#7fd1a1"/><text x="120" y="185" text-anchor="middle" style="fill:#1f2a24">8</text>
+      <circle cx="20" cy="470" r="12" fill="#f59a9a"/><text x="20" y="475" text-anchor="middle" style="fill:#1f2a24">9</text>
+      <circle cx="140" cy="20" r="12" fill="#9ad0f5"/><text x="140" y="25" text-anchor="middle" style="fill:#1f2a24">10</text>
+      <circle cx="40" cy="300" r="12" fill="#b9a3e3"/><text x="40" y="305" text-anchor="middle" style="fill:#1f2a24">11</text>
+      <circle cx="220" cy="545" r="12" fill="#7fd1a1"/><text x="220" y="550" text-anchor="middle" style="fill:#1f2a24">12</text>
+    </g>
+  </g>
+  <g font-size="13">
+    <text x="400" y="50" font-weight="700" font-size="15">What goes where</text>
+    <text x="400" y="78">1  Ceiling light: tunable smart bulb (relay K1 in detached mode)</text>
+    <text x="400" y="100">2  Ceiling fan: relay K2 (or IR if it's a BLDC fan with remote)</text>
+    <text x="400" y="122">3  Warm LED strip along the wood panel (ESP32 controller)</text>
+    <text x="400" y="144">4  Desk lamp / monitor light bar (smart bulb or plug)</text>
+    <text x="400" y="166">5  Bedside lamp (warm dimmable bulb)</text>
+    <text x="400" y="188">6  Split AC: IR blaster on the shelf, facing it</text>
+    <text x="400" y="210">7  Laptop running the voice engine + USB speakerphone</text>
+    <text x="414" y="228" style="fill:var(--muted)">(mic on the desk, not inside the laptop)</text>
+    <text x="400" y="250">8  Air sensor: CO₂ / temp / humidity + desk presence,</text>
+    <text x="414" y="268" style="fill:var(--muted)">on the divider shelf at ~1.2 m height</text>
+    <text x="400" y="290">9  Relay board, behind the switchboard by the door</text>
+    <text x="400" y="312">10 Window contact (work window): AC off when open</text>
+    <text x="400" y="334">11 Night motion sensor (amber path light)</text>
+    <text x="400" y="356">12 Window contact (entry window)</text>
+    <text x="400" y="392" font-weight="700" font-size="15">Your voice commands in this room</text>
+    <text x="400" y="418">"Hey Jarvis… work mode" · "relax mode" · "good night"</text>
+    <text x="400" y="440">"turn off the fan" · "pankha band kar do" · "light chalu karo"</text>
+    <text x="400" y="462">"dim the headboard light to 20" · "set the AC to 25"</text>
+    <text x="400" y="484">"what's the air like?" · "volume up" · "next song"</text>
+    <text x="400" y="506">"become my strict gym coach" · "switch to Aria"</text>
+    <text x="400" y="536" style="fill:var(--muted)">Dashboard: http://127.0.0.1:8765 (all of the above as buttons)</text>
+  </g>
+</svg>
+<figcaption>Every device is already in <code>room-voice-engine/devices.yaml</code> as simulated (<code>driver: virtual</code>). Switch each one to its real driver as you install it; voice and the dashboard work immediately.</figcaption>
+</figure>
+
+<div class="warn"><b>The #1 technical upgrade for this room: a USB speakerphone on the desk</b> (₹2,500–6,000). Your laptop's built-in mic was too quiet for reliable wake-word detection in testing. A USB conference speakerphone has a far-field mic array <i>and</i> a better speaker, and it's plug-and-play. Pick it in <code>config.yaml → audio.input_device / output_device</code>.</div>
+
+<h3>Technical files (all already created; this room's settings are applied)</h3>
+<div class="tablewrap"><table>
+<tr><th>File</th><th>What it does here</th></tr>
+<tr><td><code>Projects/room-voice-engine/devices.yaml</code></td><td>This room's devices and scenes: ceiling light, fan, headboard strip, desk lamp, bedside lamp, desk power, AC, drone hatch</td></tr>
+<tr><td><code>workspace/smart-room/esphome/relay-board.yaml</code></td><td>Relay board: K1 ceiling light, K2 fan, K3 exhaust (if you add one), K4 desk power</td></tr>
+<tr><td><code>workspace/smart-room/esphome/headboard-strip.yaml</code></td><td><b>New:</b> warm/cool LED strip on the wood panel, with sunrise and wind-down built in</td></tr>
+<tr><td><code>Projects/room-voice-engine/esphome/bedroom-air.yaml</code></td><td>CO₂ + temperature + humidity + desk presence sensor</td></tr>
+<tr><td><code>workspace/smart-room/home-assistant/*</code></td><td>Optional Home Assistant automations (AC dry mode, window-open AC off, etc.)</td></tr>
+<tr><td><code>workspace/02-Floor-Planner.html</code></td><td><b>New "Your room" preset:</b> this layout, ready to adjust with real measurements</td></tr>
+</table></div>
+
+<h2 id="wiring">8. Wiring &amp; install plan</h2>
+<div class="tablewrap"><table>
+<tr><th>Device</th><th>How it connects</th><th>Who installs</th><th>Mains work?</th></tr>
+<tr><td>Ceiling light</td><td>Tunable smart bulb in the existing fixture. The wall switch either stays ON, or goes through relay K1 in detached mode.</td><td>You (bulb) / electrician (relay)</td><td>Relay only</td></tr>
+<tr><td>Ceiling fan</td><td>Relay K2 behind the fan switch (on/off). Keep the regulator for speed, or use the fan's remote via IR if it's BLDC.</td><td>Electrician</td><td>Yes</td></tr>
+<tr><td>Headboard LED strip</td><td>24 V COB strip + 24 V adapter + ESP32 + 2 MOSFETs. Plugs into a socket.</td><td>You</td><td>No (adapter only)</td></tr>
+<tr><td>Desk lamp, bedside lamp</td><td>Smart bulbs</td><td>You</td><td>No</td></tr>
+<tr><td>Desk power</td><td>Relay K4, or simply a smart plug feeding the desk strip</td><td>You (plug)</td><td>No</td></tr>
+<tr><td>Split AC</td><td>IR blaster (or the AC's own Wi-Fi). <b>Never through a relay or plug.</b></td><td>You</td><td>No</td></tr>
+<tr><td>Air sensor</td><td>ESP32 + SCD41 (+ LD2410 presence) on USB power</td><td>You</td><td>No</td></tr>
+<tr><td>Window contacts, motion</td><td>Zigbee battery sensors (via Home Assistant), or skip at first</td><td>You</td><td>No</td></tr>
+<tr><td>Relay board</td><td>In a closed box beside the door switchboard: L/N in, light + fan + desk circuits out</td><td>Electrician connects mains</td><td>Yes</td></tr>
+</table></div>
+<p>Do the no-mains items first (bulbs, strip, plug, sensor, IR): that's 80% of the smart room in one weekend, with no electrician needed.</p>
+
+<h2 id="plan">9. Step-by-step plan</h2>
+<div class="step"><b class="num">1</b><div><b>Weekend 1, free:</b> declutter (section 6), take the net and wires down, rotate the desk side-on, move the open shelf to the bed's foot as a divider, set the chair height. Measure the room and load the "Your room" preset.</div></div>
+<div class="step"><b class="num">2</b><div><b>Week 2, ₹8–20k:</b> insect mesh on both windows and the door, alcove curtain, laptop stand + keyboard/mouse, rug.</div></div>
+<div class="step"><b class="num">3</b><div><b>Week 3, ₹10–15k:</b> USB speakerphone, tunable bulbs, bedside lamp, IR blaster, CO₂ sensor. Switch those devices from <code>virtual</code> to real in <code>devices.yaml</code>. Start sleeping with the windows cracked and log CO₂.</div></div>
+<div class="step"><b class="num">4</b><div><b>Week 4, ₹10–15k:</b> double-layer curtains, light bedding, plants, LED strip on the panel.</div></div>
+<div class="step"><b class="num">5</b><div><b>When ready, ₹4–8k incl. electrician:</b> relay board for the ceiling light and fan, installed by an electrician. Then everything in the room works by voice.</div></div>
+
+<h2 id="budget">10. Budget (₹, Indian retail)</h2>
+<div class="tablewrap"><table>
+<tr><th>Item</th><th class="n">Range</th><th class="n">Planned</th></tr>
+<tr class="sub"><td colspan="3">Comfort &amp; health</td></tr>
+<tr><td>Insect mesh, 2 windows (DIY magnetic → fitted roller)</td><td class="n">1,000–12,000</td><td class="n">5,000</td></tr>
+<tr><td>Door mesh curtain</td><td class="n">800–2,000</td><td class="n">1,200</td></tr>
+<tr><td>Double-layer curtains, 2 windows (sheer + blackout) + rods</td><td class="n">4,000–10,000</td><td class="n">6,000</td></tr>
+<tr><td>Alcove curtain + tension rod, laundry basket, under-bed bags</td><td class="n">2,000–5,000</td><td class="n">3,000</td></tr>
+<tr><td>Rug 160×230</td><td class="n">3,000–8,000</td><td class="n">4,000</td></tr>
+<tr><td>Light cotton bedding set</td><td class="n">1,500–4,000</td><td class="n">2,500</td></tr>
+<tr><td>Plants + pots (3)</td><td class="n">1,000–2,500</td><td class="n">1,500</td></tr>
+<tr><td>Hook rail, pinboard, white putty</td><td class="n">800–2,000</td><td class="n">1,200</td></tr>
+<tr class="sub"><td colspan="3">Work setup</td></tr>
+<tr><td>Laptop stand + keyboard + mouse (or monitor arm)</td><td class="n">2,500–6,000</td><td class="n">3,500</td></tr>
+<tr><td>Desk lamp (CRI ≥ 90) or monitor light bar</td><td class="n">1,500–4,000</td><td class="n">2,500</td></tr>
+<tr><td>Cable tray + surge-protected strip</td><td class="n">1,000–2,000</td><td class="n">1,500</td></tr>
+<tr class="sub"><td colspan="3">Technical</td></tr>
+<tr><td>USB speakerphone (far-field mic) for the voice engine</td><td class="n">2,500–6,000</td><td class="n">4,000</td></tr>
+<tr><td>Tunable smart bulbs ×2 + warm bedside bulb</td><td class="n">2,000–4,000</td><td class="n">3,000</td></tr>
+<tr><td>Bedside lamp</td><td class="n">1,000–3,000</td><td class="n">1,500</td></tr>
+<tr><td>LED strip kit: 5 m 24 V CCT COB + 24 V 5 A adapter + ESP32 + MOSFETs + aluminium channel</td><td class="n">2,500–4,500</td><td class="n">3,500</td></tr>
+<tr><td>IR blaster (Broadlink RM4 mini or ESP32 + IR LED)</td><td class="n">800–2,500</td><td class="n">2,000</td></tr>
+<tr><td>Air sensor: ESP32 + SCD41 + LD2410</td><td class="n">3,500–5,000</td><td class="n">4,000</td></tr>
+<tr><td>Smart plug (desk power)</td><td class="n">800–1,500</td><td class="n">1,000</td></tr>
+<tr><td>Relay board parts (doc 05) + electrician visit</td><td class="n">4,000–8,000</td><td class="n">6,000</td></tr>
+<tr><td>Window contacts + motion sensor (optional, Zigbee)</td><td class="n">0–3,500</td><td class="n">0</td></tr>
+<tr class="total"><td>Total (planned)</td><td class="n">≈ 36k–96k</td><td class="n">₹ 56,900</td></tr>
+</table></div>
+<p style="color:var(--muted);font-size:14px">Optional extras not included: a new ergonomic chair (₹8–20k) if the current one can't be adjusted properly, a HEPA purifier (₹8–15k) if local air is dusty or smoggy, and repainting the white walls (₹3–8k). The drone and dock are budgeted separately (Projects/drone/08_BUDGET.html).</p>
+
+<h2 id="measure">11. Measure these to confirm the plan</h2>
+<ol>
+  <li>Room length and width at the floor, and ceiling height.</li>
+  <li>Both windows: width, height, sill height and distance from the corners (for curtains and mesh).</li>
+  <li>Door: which wall, its distance from the corner, and which way it swings.</li>
+  <li>Bed size (is it 150×200 queen or 180×200 king?), desk size, almirah, open shelf.</li>
+  <li>Where the switchboards and sockets are, and whether there's a neutral wire at the light/fan switchboard (ask an electrician).</li>
+  <li>The AC brand and model (for IR codes), and whether the fan is a regular or BLDC (remote) fan.</li>
+</ol>
+<p>Enter them in the <a href="02-Floor-Planner.html">floor planner</a> ("Your room" preset), or just send them to me and I'll redraw the plan exactly.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Runtime (all local inference, CPU)
+faster-whisper>=1.1        # speech-to-text (CTranslate2)
+kokoro-onnx>=0.4           # text-to-speech with blendable voices
+openwakeword>=0.6          # wake word
+webrtcvad-wheels>=2.0.14   # end-of-speech detection (prebuilt for Windows)
+sounddevice>=0.5
+soundfile>=0.12
+numpy>=1.26
+httpx>=0.27                # talks to Ollama / Home Assistant on your LAN
+fastapi>=0.115
+uvicorn>=0.30
+websockets>=12            # live events for the dashboard (uvicorn needs it for WebSockets)
+pyyaml>=6

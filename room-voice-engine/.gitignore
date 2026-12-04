@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+personas/custom/
+voices/*.wav
+*.onnx
+*.bin

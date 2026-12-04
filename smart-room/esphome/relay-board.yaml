@@ -1,0 +1,130 @@
+# ---------------------------------------------------------------
+# ESPHome firmware: 4-channel room relay board (see 05-Relay-Board-Design.html)
+#
+#   K1 GPIO16 ceiling light   K2 GPIO17 ceiling fan
+#   K3 GPIO18 exhaust fan     K4 GPIO19 desk power
+#   SW1 GPIO25 -> toggles K1  SW2 GPIO26 -> toggles K2   (work without Wi-Fi)
+#
+# Control paths: room-voice-engine (REST, via web_server), the control
+# dashboard, Home Assistant (native API) and the wall switches.
+# Create secrets.yaml with wifi_ssid, wifi_password, api_key, ota_password,
+# web_password.
+# ---------------------------------------------------------------
+
+esphome:
+  name: relay-board
+  friendly_name: Room Relay Board
+  on_boot:
+    priority: 600
+    then:
+      - logger.log: "Relay board booted; all relays OFF"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Relay-Board-Setup"
+  # Keep working (wall switches, timers) without Wi-Fi; don't reboot-loop.
+  reboot_timeout: 0s
+
+captive_portal:
+
+# REST API + simple web page at http://relay-board.local
+# (used by room-voice-engine's "esphome" device driver)
+web_server:
+  port: 80
+  version: 3
+  auth:
+    username: admin
+    password: !secret web_password
+
+status_led:
+  pin: GPIO2
+
+switch:
+  - platform: gpio
+    pin: GPIO16
+    id: ceiling_light
+    name: "Ceiling light"
+    icon: mdi:ceiling-light
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO17
+    id: ceiling_fan
+    name: "Ceiling fan"
+    icon: mdi:ceiling-fan
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO18
+    id: exhaust_fan
+    name: "Exhaust fan"
+    icon: mdi:fan
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      # Safety net: never leave the exhaust running more than 2 hours unattended.
+      - delay: 2h
+      - switch.turn_off: exhaust_fan
+  - platform: gpio
+    pin: GPIO19
+    id: desk_power
+    name: "Desk power"
+    icon: mdi:power-socket
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  # Wall switches rewired to switch 3.3 V only. Works like a normal two-way
+  # switch: ANY change of position toggles the relay (no "which way is on").
+  - platform: gpio
+    id: wall_switch_1
+    name: "Wall switch 1"
+    pin:
+      number: GPIO25
+      mode: INPUT_PULLUP
+    filters:
+      - delayed_on_off: 50ms   # debounce
+    on_state:
+      - switch.toggle: ceiling_light
+  - platform: gpio
+    id: wall_switch_2
+    name: "Wall switch 2"
+    pin:
+      number: GPIO26
+      mode: INPUT_PULLUP
+    filters:
+      - delayed_on_off: 50ms
+    on_state:
+      - switch.toggle: ceiling_fan
+
+button:
+  - platform: template
+    name: "All off"
+    icon: mdi:power
+    on_press:
+      - switch.turn_off: ceiling_light
+      - switch.turn_off: ceiling_fan
+      - switch.turn_off: exhaust_fan
+      - switch.turn_off: desk_power
+  - platform: restart
+    name: "Restart relay board"
+
+sensor:
+  - platform: wifi_signal
+    name: "Relay board Wi-Fi signal"
+    update_interval: 120s
+  - platform: uptime
+    name: "Relay board uptime"

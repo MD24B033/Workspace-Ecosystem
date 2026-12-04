@@ -1,0 +1,80 @@
+# Room Voice Engine: configuration
+# Everything runs locally. No cloud APIs are called.
+# ${VAR} expands environment variables.
+
+paths:
+  # Big files (models, recordings, venv) live outside OneDrive (and outside AppData,
+  # which packaged apps can silently redirect) so every process sees the same files.
+  data_dir: ${USERPROFILE}/.room-voice-engine
+
+audio:
+  # Words from the device name + host API (all must match), or a number. null = Windows default, which on this
+  # laptop is the silent "Camo" virtual mic, so the built-in mic is named explicitly.
+  # List devices: python -m voice_engine devices
+  input_device: "Microphone Array MME"
+  input_gain: 4.0           # boost for the quiet built-in mic; see [wake_near_miss]/[transcript] peak in the log
+  output_device: null       # null = system default speaker
+  sample_rate: 16000
+
+wake:
+  mode: wakeword            # wakeword | always (no wake word, listens to everything)
+  model: hey_jarvis         # built-in openWakeWord model, or a path to your own .onnx wake word
+  threshold: 0.4           # lower = triggers more easily (your near-misses scored ~0.48)
+  chime: true               # short ding when it starts listening: speak after the ding
+  follow_up_seconds: 6      # after a reply, keep listening this long without the wake word
+
+listen:
+  vad_aggressiveness: 2     # 0-3, higher = stricter about what counts as speech
+  end_silence_ms: 800       # stop recording after this much silence
+  max_seconds: 15
+  no_speech_timeout_s: 5
+
+stt:
+  # tiny | base | small | medium | large-v3-turbo, or a path to your fine-tuned
+  # CTranslate2 model (training/ creates one at ${data_dir}/models/whisper-me-ct2)
+  model: small
+  language: en              # "en" makes Hinglish come out in Latin script; null = auto-detect
+  compute_type: int8
+  cpu_threads: 4
+  beam_size: 1              # 1 is fastest; same accuracy as 3 in tests on this laptop
+  vocabulary_file: vocab/my_words.txt      # names/terms you say often (biases recognition)
+  corrections_file: vocab/corrections.yaml # fix-ups applied after recognition
+
+llm:
+  base_url: http://127.0.0.1:11434   # local Ollama
+  model: qwen3.5:2b                  # try qwen3:4b or gemma3:4b for smarter, slower replies
+  think: false                       # disable "thinking" tokens for speed (if the model supports it)
+  temperature: 0.7
+  max_history_turns: 12              # per persona
+  keep_alive: 30m
+  # Pre-load each persona's prompt into Ollama's cache (saves ~5 s on the first reply).
+  # Works for standard models (qwen3, llama3.2, gemma3). Leave OFF for qwen3.5: it is a
+  # hybrid model whose cache can't be reused this way, so pre-loading only wastes CPU.
+  prefill: false
+
+tts:
+  kokoro:
+    model_path: models/kokoro-v1.0.onnx      # relative to data_dir
+    voices_path: models/voices-v1.0.bin
+  xtts:
+    enabled: false                           # voice cloning (slow on CPU, needs `pip install coqui-tts`)
+    model: tts_models/multilingual/multi-dataset/xtts_v2
+
+personas:
+  dir: personas                 # built-in personas (in this repo)
+  custom_dir: personas/custom   # personas created by voice ("become ...") are saved here
+  default: aria
+
+api:
+  host: 127.0.0.1               # use 0.0.0.0 to allow other devices on your LAN (add a token!)
+  port: 8765
+  token_env: VOICE_ENGINE_TOKEN # if this env var is set, API calls must send it as a Bearer token
+
+home_assistant:
+  enabled: false
+  url: http://homeassistant.local:8123
+  token_env: HA_TOKEN           # long-lived access token from your HA profile page
+  language: en
+  # Utterances are offered to Home Assistant first. If HA has a matching intent
+  # ("turn off the ceiling light"), it runs and HA's reply is spoken in the
+  # current persona's voice. Otherwise the persona's LLM answers.

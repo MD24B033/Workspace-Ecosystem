@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Control</title>
+<style>
+:root{
+  --bg:#0f1412;--panel:#161d1a;--panel2:#1c2522;--ink:#e8eeea;--muted:#93a49b;--line:#26322d;
+  --accent:#6fd3a1;--accent-ink:#06130c;--warn:#f0b35a;--bad:#f07a6f;--blue:#7db6ec;--purple:#b9a0ec;--glow:rgba(111,211,161,.18)
+}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){
+  --bg:#f3f1ec;--panel:#ffffff;--panel2:#f7f5f0;--ink:#1d2621;--muted:#5d6b63;--line:#e3ded3;
+  --accent:#2f7a55;--accent-ink:#fff;--warn:#a2620e;--bad:#b3261e;--blue:#2c5b86;--purple:#6a4c93;--glow:rgba(47,122,85,.12)}}
+:root[data-theme=light]{--bg:#f3f1ec;--panel:#ffffff;--panel2:#f7f5f0;--ink:#1d2621;--muted:#5d6b63;--line:#e3ded3;--accent:#2f7a55;--accent-ink:#fff;--warn:#a2620e;--bad:#b3261e;--blue:#2c5b86;--purple:#6a4c93;--glow:rgba(47,122,85,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1320px;margin:0 auto;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.orb{width:14px;height:14px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 var(--glow);transition:.3s}
+.orb.idle{background:var(--accent)} .orb.listening{background:var(--blue);box-shadow:0 0 0 8px rgba(125,182,236,.2)}
+.orb.thinking,.orb.transcribing{background:var(--warn);animation:pulse 1s infinite} .orb.speaking{background:var(--purple);animation:pulse .6s infinite}
+.orb.offline{background:var(--bad)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px var(--glow)}}
+.pill{padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink)}
+.spacer{flex:1}
+.meter{width:120px;height:8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--warn));transition:width .12s}
+main{max-width:1320px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
+section h2{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.s-devices{grid-column:span 7} .s-ai{grid-column:span 5} .s-audio{grid-column:span 5} .s-designer{grid-column:span 7} .s-log{grid-column:span 12}
+@media (max-width:1000px){.s-devices,.s-ai,.s-audio,.s-designer,.s-log{grid-column:span 12}}
+button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent)} button:active{transform:scale(.97)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.ghost{background:transparent}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:90px}
+label{font-size:12.5px;color:var(--muted);display:block;margin:8px 0 3px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.dev{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;position:relative;user-select:none}
+.dev:hover{border-color:var(--accent)}
+.dev.on{background:color-mix(in srgb,var(--accent) 16%,var(--panel2));border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.dev .ico{font-size:22px}
+.dev .nm{font-weight:600;margin-top:4px}
+.dev .st{font-size:12.5px;color:var(--muted)}
+.dev .drv{position:absolute;top:10px;right:10px;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.dev.offline{opacity:.6} .dev.offline .st{color:var(--bad)}
+.dev input[type=range]{margin-top:6px}
+.scenes{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.personas{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:13.5px}
+.chip.active{background:var(--purple);color:#140c22;border-color:var(--purple);font-weight:600}
+.chat{height:260px;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:7px 11px;border-radius:12px;font-size:14px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:color-mix(in srgb,var(--blue) 22%,var(--panel))}
+.msg.ai{align-self:flex-start;background:color-mix(in srgb,var(--purple) 18%,var(--panel))}
+.msg small{display:block;color:var(--muted);font-size:11px}
+.media{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.media button{font-size:18px;padding:10px 0}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.toggle{display:flex;align-items:center;gap:10px;margin:10px 0}
+.switch{width:44px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)} .switch.on::after{left:23px}
+.log{height:200px;overflow-y:auto;font:12.5px/1.6 Consolas,ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--muted)}
+.log b{color:var(--ink);font-weight:600}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.hint{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><span class="orb offline" id="orb"></span> Room Control</div>
+  <span class="pill">state <b id="state">connecting…</b></span>
+  <span class="pill">persona <b id="persona">–</b></span>
+  <span class="pill" title="microphone level (after gain)">mic <span class="meter" style="display:inline-block;vertical-align:middle"><i id="micbar"></i></span></span>
+  <span class="pill" title="wake word confidence">wake <b id="wakescore">0.00</b></span>
+  <span class="spacer"></span>
+  <span class="pill" id="heard" style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Say “Hey Jarvis”…</span>
+  <button class="ghost" id="themeBtn" title="Toggle theme">◐</button>
+</div></header>
+
+<main>
+  <!-- DEVICES -->
+  <section class="s-devices">
+    <h2>Lights &amp; devices <span class="row"><button id="refreshDev" title="Read real states">⟳ Refresh</button></span></h2>
+    <div class="scenes" id="scenes"></div>
+    <div class="devices" id="devices"></div>
+    <p class="hint">Voice works too: “turn off the fan”, “light band kar do”, “dim the desk lamp to 30”, “relax mode”, “all off”. Devices marked <b>sim</b> are simulated until the relay board is connected (edit <code>devices.yaml</code>).</p>
+  </section>
+
+  <!-- AI -->
+  <section class="s-ai">
+    <h2>AI assistant <span class="hint" id="llm"></span></h2>
+    <div class="personas" id="personas"></div>
+    <div class="chat" id="chat"></div>
+    <div class="row">
+      <input id="ask" placeholder="Type to talk to the assistant…" style="flex:1">
+      <button class="primary" id="askBtn">Send</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="row" style="margin:0;cursor:pointer"><input type="checkbox" id="speakReplies" checked style="width:auto"> speak replies</label>
+      <span class="spacer"></span>
+      <button id="stopBtn">■ Stop talking</button>
+      <button id="forgetBtn">Forget chat</button>
+    </div>
+    <label>Become anyone: describe a character</label>
+    <div class="row">
+      <input id="become" placeholder="e.g. a calm Japanese tea master, my strict gym coach, a 1950s radio host" style="flex:1">
+      <button id="becomeBtn">Become</button>
+    </div>
+  </section>
+
+  <!-- AUDIO -->
+  <section class="s-audio">
+    <h2>Audio</h2>
+    <div class="toggle"><div class="switch on" id="listenSw"></div><div><b>Listening</b><div class="hint">Microphone and wake word on/off (privacy switch)</div></div></div>
+    <label>Assistant voice volume <span id="volVal"></span></label>
+    <input type="range" id="voiceVol" min="0" max="150" value="100">
+    <label>Mic boost (gain) <span id="gainVal"></span></label>
+    <input type="range" id="gain" min="1" max="12" step="0.5" value="4">
+    <div class="kv"><span>Talk normally: the mic bar should reach about a third.</span></div>
+    <label>PC media (Spotify, YouTube, VLC…)</label>
+    <div class="media">
+      <button data-media="previous" title="Previous">⏮</button>
+      <button data-media="play_pause" title="Play / pause">⏯</button>
+      <button data-media="next" title="Next">⏭</button>
+      <button data-media="volume_down" data-times="5" title="Volume down">🔉</button>
+      <button data-media="mute" title="Mute">🔇</button>
+      <button data-media="volume_up" data-times="5" title="Volume up">🔊</button>
+    </div>
+    <label>Make the assistant say something</label>
+    <div class="row"><input id="sayText" placeholder="Announcement text" style="flex:1"><button id="sayBtn">Say</button></div>
+  </section>
+
+  <!-- DESIGNER -->
+  <section class="s-designer">
+    <h2>Persona &amp; voice designer <span class="row"><select id="editPick" style="width:auto"></select><button id="newPersona">+ New</button></span></h2>
+    <div class="grid2">
+      <div><label>Name</label><input id="pName"></div>
+      <div><label>Greeting (first line when activated)</label><input id="pGreeting"></div>
+    </div>
+    <label>Who is this character? (personality, speaking style, what they care about)</label>
+    <textarea id="pPrompt"></textarea>
+    <div class="grid2">
+      <div>
+        <label>Voice A</label><select id="vA"></select>
+        <label>Voice B (blend)</label><select id="vB"><option value="">— none —</option></select>
+        <label>Blend A ↔ B <span id="blendVal"></span></label><input type="range" id="vBlend" min="0" max="100" value="70">
+      </div>
+      <div>
+        <label>Speed <span id="speedVal"></span></label><input type="range" id="vSpeed" min="70" max="140" value="100">
+        <label>Accent / language</label>
+        <select id="vLang"><option value="en-us">English (US)</option><option value="en-gb">English (UK)</option><option value="hi">Hindi</option></select>
+        <label>Creativity <span id="tempVal"></span></label><input type="range" id="pTemp" min="0" max="120" value="70">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <input id="previewText" value="Hi! This is how I sound. Do you like it?" style="flex:1">
+      <button id="previewBtn">▶ Preview voice</button>
+      <button class="primary" id="saveBtn">Save persona</button>
+      <button id="useBtn">Use now</button>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="s-log">
+    <h2>Live activity <button class="ghost" id="clearLog">Clear</button></h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let token = store.get("rve-token", "");
+const ICON = { light: "💡", fan: "🌀", outlet: "🔌", switch: "⏻", hatch: "🚁", ac: "❄️" };
+
+async function api(path, body, method) {
+  const opt = { method: method || (body ? "POST" : "GET"), headers: {} };
+  if (body) { opt.headers["content-type"] = "application/json"; opt.body = JSON.stringify(body); }
+  if (token) opt.headers.authorization = "Bearer " + token;
+  const r = await fetch(path, opt);
+  if (r.status === 401) { token = prompt("API token (VOICE_ENGINE_TOKEN):") || ""; store.set("rve-token", token); return api(path, body, method); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- theme ---------- */
+const savedTheme = store.get("rve-theme", null); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$("#themeBtn").onclick = () => { const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const next = cur === "light" ? "dark" : "light"; document.documentElement.dataset.theme = next; store.set("rve-theme", next); };
+
+/* ---------- status ---------- */
+function setState(s) { $("#state").textContent = s; $("#orb").className = "orb " + s; }
+async function loadStatus() {
+  const s = await api("/status"); setState(s.state); $("#persona").textContent = s.persona.name; $("#llm").textContent = s.llm;
+}
+
+/* ---------- devices ---------- */
+let devices = [];
+function renderDevices() {
+  $("#devices").innerHTML = devices.map(d => `
+    <div class="dev ${d.on ? "on" : ""} ${d.online ? "" : "offline"}" data-id="${d.id}">
+      <span class="drv">${d.driver === "virtual" ? "sim" : d.driver === "esphome" ? "relay" : "HA"}</span>
+      <div class="ico">${ICON[d.kind] || "⏻"}</div>
+      <div class="nm">${esc(d.name)}</div>
+      <div class="st">${d.online ? (d.kind === "ac" ? (d.on ? `on · ${d.brightness}°C` : "off") : d.kind === "hatch" ? (d.on ? "open" : "closed") : d.on ? (d.dimmable ? `on · ${d.brightness}%` : "on") : "off") : "offline"}</div>
+      ${d.dimmable ? `<input type="range" min="1" max="100" value="${d.brightness}" data-dim="${d.id}">` : ""}
+    </div>`).join("");
+  document.querySelectorAll(".dev").forEach(el => el.onclick = async e => {
+    if (e.target.matches("input")) return;
+    try { upsert(await api(`/devices/${el.dataset.id}`, { toggle: true })); } catch (err) { toast(err.message); }
+  });
+  document.querySelectorAll("[data-dim]").forEach(r => r.onchange = async () => {
+    try { upsert(await api(`/devices/${r.dataset.dim}`, { brightness: +r.value, on: true })); } catch (err) { toast(err.message); }
+  });
+}
+function upsert(d) { const i = devices.findIndex(x => x.id === d.id); if (i >= 0) devices[i] = { ...devices[i], ...d }; renderDevices(); }
+async function loadDevices() {
+  const r = await api("/devices"); devices = r.devices; renderDevices();
+  $("#scenes").innerHTML = r.scenes.map(s => `<button data-scene="${s.id}">${esc(s.name)}</button>`).join("");
+  document.querySelectorAll("[data-scene]").forEach(b => b.onclick = async () => {
+    const res = await api(`/scenes/${b.dataset.scene}`, {}); devices = res.devices; renderDevices();
+    toast(res.errors.length ? "Some devices didn't respond" : b.textContent + " ✓");
+  });
+}
+$("#refreshDev").onclick = async () => { devices = await api("/devices/refresh", {}); renderDevices(); toast("States refreshed"); };
+
+/* ---------- personas & chat ---------- */
+let personas = [];
+async function loadPersonas() {
+  personas = await api("/personas");
+  $("#personas").innerHTML = personas.map(p => `<span class="chip ${p.active ? "active" : ""}" data-p="${p.id}" title="${esc(p.description)}">${esc(p.name)}</span>`).join("");
+  document.querySelectorAll("[data-p]").forEach(c => c.onclick = async () => {
+    const r = await api("/personas/activate", { id: c.dataset.p }); addMsg("ai", r.greeting, c.textContent); loadPersonas(); loadStatus();
+  });
+  const pick = $("#editPick"), cur = pick.value;
+  pick.innerHTML = personas.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  pick.value = cur && personas.some(p => p.id === cur) ? cur : (personas.find(p => p.active) || personas[0]).id;
+  if (!cur) loadEditor(pick.value);
+}
+function addMsg(who, text, name) {
+  if (!text) return;
+  const c = $("#chat"), m = document.createElement("div");
+  m.className = "msg " + who; m.innerHTML = (name ? `<small>${esc(name)}</small>` : "") + esc(text);
+  c.appendChild(m); c.scrollTop = c.scrollHeight;
+}
+async function send() {
+  const t = $("#ask").value.trim(); if (!t) return; $("#ask").value = "";
+  addMsg("me", t, "You (typed)"); $("#askBtn").disabled = true;
+  try { const r = await api("/ask", { text: t, speak: $("#speakReplies").checked });
+    // AI answers arrive via the live "reply" event; commands/device actions don't, so show those here
+    if (!wsOpen || r.command || r.handled_by) addMsg("ai", r.reply || "✓", personaName(r.persona));
+    loadPersonas(); loadStatus(); }
+  catch (e) { toast(e.message); } finally { $("#askBtn").disabled = false; }
+}
+const personaName = id => (personas.find(p => p.id === id) || {}).name || id;
+$("#askBtn").onclick = send; $("#ask").onkeydown = e => { if (e.key === "Enter") send(); };
+$("#stopBtn").onclick = () => api("/stop", {});
+$("#forgetBtn").onclick = async () => { await api("/personas/forget", {}); $("#chat").innerHTML = ""; toast("Conversation cleared"); };
+$("#becomeBtn").onclick = async () => {
+  const p = $("#become").value.trim(); if (!p) return; $("#becomeBtn").disabled = true; toast("Designing the character…");
+  try { const r = await api("/personas/become", { prompt: p }); addMsg("ai", r.greeting, r.name); $("#become").value = "";
+        await loadPersonas(); $("#editPick").value = r.id; loadEditor(r.id); loadStatus(); }
+  catch (e) { toast(e.message); } finally { $("#becomeBtn").disabled = false; }
+};
+
+/* ---------- audio ---------- */
+async function loadAudio() {
+  const a = await api("/audio/settings");
+  $("#listenSw").classList.toggle("on", a.listening);
+  if (a.voice_volume != null) { $("#voiceVol").value = Math.round(a.voice_volume * 100); }
+  if (a.input_gain != null) { $("#gain").value = a.input_gain; }
+  $("#volVal").textContent = $("#voiceVol").value + "%"; $("#gainVal").textContent = $("#gain").value + "×";
+  if (!a.mic) { $("#listenSw").parentElement.querySelector(".hint").textContent = "Engine started without a microphone (api mode)"; }
+}
+$("#listenSw").onclick = async () => { const on = !$("#listenSw").classList.contains("on");
+  await api("/audio/settings", { listening: on }); $("#listenSw").classList.toggle("on", on); toast(on ? "Listening" : "Microphone paused"); };
+$("#voiceVol").oninput = () => $("#volVal").textContent = $("#voiceVol").value + "%";
+$("#voiceVol").onchange = () => api("/audio/settings", { voice_volume: $("#voiceVol").value / 100 });
+$("#gain").oninput = () => $("#gainVal").textContent = $("#gain").value + "×";
+$("#gain").onchange = () => api("/audio/settings", { input_gain: +$("#gain").value });
+document.querySelectorAll("[data-media]").forEach(b => b.onclick = () => api("/audio/media", { key: b.dataset.media, times: +(b.dataset.times || 1) }));
+$("#sayBtn").onclick = () => { const t = $("#sayText").value.trim(); if (t) api("/say", { text: t }); };
+async function micLoop() {
+  if (!document.hidden) {
+    try { const m = await api("/audio/mic");
+      if (m.peak != null) $("#micbar").style.width = Math.min(100, Math.sqrt(m.peak) * 140) + "%";
+      $("#wakescore").textContent = (m.wake_score || 0).toFixed(2); } catch {}
+  }
+  setTimeout(micLoop, 250);
+}
+
+/* ---------- designer ---------- */
+let voices = [];
+async function loadVoices() {
+  voices = await api("/voices");
+  const opts = voices.map(v => `<option value="${v.id}">${v.id} · ${v.tags.filter(t => !["female","male"].includes(t)).slice(0,3).join(", ")} (${v.tags.includes("female") ? "F" : "M"})</option>`).join("");
+  $("#vA").innerHTML = opts; $("#vB").innerHTML = `<option value="">— none —</option>` + opts;
+}
+function parseVoice(spec) {
+  const parts = String(spec || "af_heart").split(",").map(s => { const [n, w] = s.split(":"); return [n.trim(), parseFloat(w || 1)]; });
+  const total = parts.reduce((a, p) => a + p[1], 0) || 1;
+  return { a: parts[0][0], b: parts[1] ? parts[1][0] : "", blend: Math.round(parts[0][1] / total * 100) };
+}
+function voiceSpec() {
+  const a = $("#vA").value, b = $("#vB").value, w = +$("#vBlend").value / 100;
+  return { backend: "kokoro", kokoro_voice: b && b !== a ? `${a}:${w.toFixed(2)},${b}:${(1 - w).toFixed(2)}` : a,
+           speed: +$("#vSpeed").value / 100, lang: $("#vLang").value };
+}
+function labels() { $("#blendVal").textContent = $("#vB").value ? `${$("#vBlend").value}% A` : "";
+  $("#speedVal").textContent = ($("#vSpeed").value / 100).toFixed(2) + "×"; $("#tempVal").textContent = ($("#pTemp").value / 100).toFixed(2); }
+["vBlend", "vSpeed", "pTemp", "vB"].forEach(id => $("#" + id).addEventListener("input", labels));
+async function loadEditor(id) {
+  const p = await api(`/personas/${id}`), v = p.voice || {};
+  $("#pName").value = p.name; $("#pGreeting").value = p.greeting || ""; $("#pPrompt").value = p.prompt;
+  const pv = parseVoice(v.kokoro_voice); $("#vA").value = pv.a; $("#vB").value = pv.b; $("#vBlend").value = pv.blend;
+  $("#vSpeed").value = Math.round((v.speed || 1) * 100); $("#vLang").value = v.lang || "en-us";
+  $("#pTemp").value = Math.round((p.temperature ?? 0.7) * 100); $("#editPick").dataset.id = id; labels();
+}
+$("#editPick").onchange = () => loadEditor($("#editPick").value);
+$("#newPersona").onclick = () => { $("#editPick").dataset.id = ""; $("#pName").value = ""; $("#pGreeting").value = ""; $("#pPrompt").value = "You are "; $("#pName").focus(); };
+$("#previewBtn").onclick = () => api("/voices/preview", { text: $("#previewText").value, voice: voiceSpec() });
+async function savePersona() {
+  const name = $("#pName").value.trim(), prompt = $("#pPrompt").value.trim();
+  if (!name || !prompt) { toast("Name and character description are required"); return null; }
+  const r = await api("/personas/save", { id: $("#editPick").dataset.id || null, name, prompt, greeting: $("#pGreeting").value || null,
+                                          temperature: +$("#pTemp").value / 100, voice: voiceSpec() });
+  await loadPersonas(); $("#editPick").value = r.id; $("#editPick").dataset.id = r.id; toast("Saved " + name); return r.id;
+}
+$("#saveBtn").onclick = savePersona;
+$("#useBtn").onclick = async () => { const id = await savePersona(); if (id) { const r = await api("/personas/activate", { id }); addMsg("ai", r.greeting, $("#pName").value); loadPersonas(); loadStatus(); } };
+
+/* ---------- live events ---------- */
+let wsOpen = false;
+function log(html) { const l = $("#log"); const d = document.createElement("div"); d.innerHTML = `<span>${new Date().toLocaleTimeString()}</span> ${html}`; l.appendChild(d); while (l.children.length > 300) l.firstChild.remove(); l.scrollTop = l.scrollHeight; }
+$("#clearLog").onclick = () => $("#log").innerHTML = "";
+let replyBuf = null;
+function connectWS() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/events${token ? "?token=" + encodeURIComponent(token) : ""}`);
+  ws.onopen = () => { wsOpen = true; log("<b>connected</b> to engine"); };
+  ws.onclose = () => { wsOpen = false; setState("offline"); log("<b>disconnected</b>, retrying…"); setTimeout(connectWS, 2000); };
+  ws.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    switch (ev.type) {
+      case "state": setState(ev.state); break;
+      case "wake": log(`<b>wake</b> score ${ev.score ?? ""}`); break;
+      case "wake_near_miss": log(`near miss ${ev.score} (mic ${ev.mic_peak})`); break;
+      case "transcript": $("#heard").textContent = "🎙 " + (ev.text || "(didn't catch that)"); log(`<b>heard</b> “${esc(ev.text)}” · ${ev.seconds}s · peak ${ev.peak}`); break;
+      case "heard": if (ev.source === "voice") addMsg("me", ev.text, "You (voice)"); break;
+      case "reply": addMsg("ai", ev.text, personaName(ev.persona)); log(`<b>${esc(personaName(ev.persona))}</b>: ${esc(ev.text)}`); break;
+      case "persona": $("#persona").textContent = ev.name; loadPersonas(); log(`<b>persona</b> → ${esc(ev.name)}${ev.created ? " (new)" : ""}`); break;
+      case "device": upsert(ev); log(`<b>device</b> ${esc(ev.name)} → ${ev.on ? "on" : "off"}${ev.dimmable && ev.on ? " " + ev.brightness + "%" : ""}`); break;
+      case "media": log(`<b>media</b> ${ev.key}`); break;
+      case "listening": $("#listenSw").classList.toggle("on", ev.enabled); break;
+      case "error": log(`<b style="color:var(--bad)">error</b> ${esc(ev.where)}: ${esc(ev.message)}`); toast(ev.message); break;
+      case "warning": log(`<b style="color:var(--warn)">warning</b> ${esc(ev.message)}`); break;
+    }
+  };
+}
+
+(async function init() {
+  try { await Promise.all([loadStatus(), loadDevices(), loadVoices(), loadAudio()]); await loadPersonas(); }
+  catch (e) { toast("Engine not reachable: " + e.message); setState("offline"); }
+  connectWS(); micLoop();
+})();
+</script>
+</body>
+</html>

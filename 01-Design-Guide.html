@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedroom Workspace Guide</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2a24; --muted:#5d6b63; --line:#e2ddd2;
+  --accent:#2f6b4f; --accent-soft:#e3efe8; --warn:#9a5b13; --warn-soft:#fbf0e0;
+  --blue:#2c5b86; --blue-soft:#e4edf6; --red:#9b2f2f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141a17; --card:#1c2420; --ink:#e7ece9; --muted:#9fb0a7; --line:#2e3a34;
+    --accent:#7cc4a0; --accent-soft:#1f3329; --warn:#e0a85a; --warn-soft:#352a1a;
+    --blue:#8ab8e0; --blue-soft:#1b2a38; --red:#e58a8a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 80px}
+header.hero{padding:28px 0 8px}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:6px 0 12px}
+h2{font-size:26px;margin:56px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 6px}
+p{margin:8px 0 12px}
+a{color:var(--blue)}
+.lead{font-size:18px;color:var(--muted);max-width:760px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:24px 0}
+nav.toc ol{columns:2;column-gap:32px;margin:6px 0 0;padding-left:20px}
+nav.toc li{margin:2px 0}
+@media (max-width:640px){nav.toc ol{columns:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h4{margin:0 0 4px;font-size:15px}
+.card .num{font-size:26px;font-weight:700;color:var(--accent)}
+.card small{color:var(--muted)}
+.tip{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+svg{max-width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:inherit}
+.do-dont{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.do-dont{grid-template-columns:1fr}}
+.do h4{color:var(--accent)} .dont h4{color:var(--red)}
+ul.check{list-style:none;padding-left:0} ul.check li{padding-left:26px;position:relative;margin:4px 0}
+ul.check li::before{content:"✓";position:absolute;left:4px;color:var(--accent);font-weight:700}
+ul.x li::before{content:"✕";color:var(--red)}
+.phase{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.phase b{color:var(--accent)}
+.sources li{margin:4px 0;font-size:14px}
+.back{display:inline-block;margin-bottom:8px;font-size:14px}
+@media print{ body{background:#fff} .card,figure,table,nav.toc{break-inside:avoid} a.back{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Back to the workspace hub</a>
+<header class="hero">
+  <div class="kicker">Research report · Bedroom + workspace</div>
+  <h1>Designing a bedroom that's good for both deep work and deep sleep</h1>
+  <p class="lead">One room has to do two jobs that pull against each other: keep you alert and focused by day, and help you wind down by night. This guide turns ergonomics, lighting, air-quality and sleep research into concrete numbers and layout rules you can apply to your own room.</p>
+</header>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#principles">Core principles</a></li>
+    <li><a href="#targets">Target numbers at a glance</a></li>
+    <li><a href="#zoning">Zoning &amp; layout</a></li>
+    <li><a href="#ergonomics">Desk ergonomics</a></li>
+    <li><a href="#lighting">Light &amp; your body clock</a></li>
+    <li><a href="#air">Air quality &amp; ventilation</a></li>
+    <li><a href="#thermal">Temperature &amp; humidity</a></li>
+    <li><a href="#sound">Sound &amp; acoustics</a></li>
+    <li><a href="#materials">Colour, materials &amp; nature</a></li>
+    <li><a href="#storage">Storage, cables &amp; clutter</a></li>
+    <li><a href="#sleep">Sleep zone essentials</a></li>
+    <li><a href="#day">A day in the room (timeline)</a></li>
+    <li><a href="#plan">4-week implementation plan</a></li>
+    <li><a href="#measure">How to measure your room</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<h2 id="principles">1. Core principles</h2>
+<div class="grid">
+  <div class="card"><h4>Separate the zones</h4><small>Your brain learns associations. If the bed becomes where you answer emails, it stops reliably signalling "sleep". Keep work at the desk, sleep in the bed. This is the "stimulus control" idea used in CBT for insomnia.</small></div>
+  <div class="card"><h4>Light drives your clock</h4><small>Bright, cool light by day and dim, warm light in the evening is the strongest lever you have on alertness and sleep timing.</small></div>
+  <div class="card"><h4>Fresh air is invisible but huge</h4><small>A closed bedroom with one or two people can pass 1,500–2,500 ppm CO₂ overnight. That is linked to poorer deep sleep and duller next-day thinking.</small></div>
+  <div class="card"><h4>Fit the furniture to your body</h4><small>Adjust the chair, desk and screen to your measurements. An expensive chair at the wrong height still hurts.</small></div>
+  <div class="card"><h4>Have a shutdown ritual</h4><small>A visible end to the workday matters when the commute is three steps: close the laptop, cover or put away work items, switch the lights to warm.</small></div>
+  <div class="card"><h4>Less, but better</h4><small>Clutter competes for attention. Use closed storage, cut visible cables, and give every item a home.</small></div>
+</div>
+
+<h2 id="targets">2. Target numbers at a glance</h2>
+<p>Print this table or keep it handy. These numbers are the ones worth checking with cheap meters (a CO₂ monitor, a thermo-hygrometer and a free lux-meter phone app).</p>
+<div class="tablewrap"><table>
+<tr><th>Factor</th><th>Work hours</th><th>Evening / sleep</th><th>Basis</th></tr>
+<tr><td>Light at desk</td><td>300–500 lux on the work surface; 4000–5000 K colour temperature</td><td>Under ~10 lux (melanopic) in the 3 h before bed; 2700 K or warmer</td><td>EN 12464-1 office task lighting; Brown et al. 2022, <i>PLOS Biology</i></td></tr>
+<tr><td>Darkness</td><td>Daylight welcome</td><td>Under 1 lux while asleep (blackout)</td><td>Brown et al. 2022</td></tr>
+<tr><td>CO₂</td><td>Under 1,000 ppm</td><td>Under 1,000 ppm, ideally under 800</td><td>DTU sleep studies; Akimoto et al. review (ASHRAE RP-1837)</td></tr>
+<tr><td>Temperature</td><td>20–24 °C</td><td>About 16–19 °C (≈18 °C sweet spot)</td><td>Sleep Foundation (65–68 °F)</td></tr>
+<tr><td>Humidity</td><td colspan="2">40–60 % RH</td><td>Common indoor-health guidance (limits mould and dust mites below 60 %)</td></tr>
+<tr><td>Noise</td><td>Under ~40 dB(A) background for focus</td><td>Under 30 dB(A) inside the bedroom</td><td>WHO night-noise guidance</td></tr>
+<tr><td>Screen</td><td>Top at or just below eye level, 50–100 cm away, centre 15–20° below eye line, side-on to the window</td><td>Off 30–60 min before bed</td><td>OSHA Computer Workstations eTool</td></tr>
+<tr><td>Walkways</td><td colspan="2">≥ 90 cm main path (60 cm minimum); ≥ 60 cm beside the bed; ≥ 90 cm behind the desk chair</td><td>Standard interior-planning clearances</td></tr>
+</table></div>
+
+<h2 id="zoning">3. Zoning &amp; layout</h2>
+<p>Think of the room as three zones: <b>Sleep</b> (bed and nightstands), <b>Work</b> (desk, chair, storage) and <b>Transition</b> (wardrobe, a reading chair or yoga mat, the walkway). Your goal is to make each zone feel distinct.</p>
+
+<figure>
+<svg viewBox="0 0 760 460" role="img" aria-label="Recommended zoning diagram for a bedroom with workspace">
+  <defs>
+    <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern>
+  </defs>
+  <rect x="40" y="30" width="520" height="400" fill="url(#g)" stroke="currentColor" stroke-width="6" style="color:var(--ink)"/>
+  <!-- window on top wall -->
+  <rect x="300" y="24" width="180" height="12" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+  <text x="390" y="18" text-anchor="middle" font-size="13">Window</text>
+  <!-- door bottom-left -->
+  <path d="M60 430 A80 80 0 0 1 140 350" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+  <line x1="60" y1="430" x2="60" y2="350" stroke="var(--muted)" stroke-width="3"/>
+  <text x="100" y="452" text-anchor="middle" font-size="13">Door</text>
+  <!-- work zone -->
+  <rect x="380" y="50" width="160" height="200" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray="6 4"/>
+  <rect x="490" y="70" width="44" height="130" rx="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+  <text x="512" y="140" text-anchor="middle" font-size="12" transform="rotate(-90 512 140)">Desk</text>
+  <circle cx="455" cy="135" r="20" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+  <text x="455" y="139" text-anchor="middle" font-size="11">Chair</text>
+  <text x="460" y="235" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)" style="fill:var(--accent)">WORK</text>
+  <!-- sleep zone -->
+  <rect x="60" y="50" width="250" height="230" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-dasharray="6 4"/>
+  <rect x="70" y="80" width="190" height="150" rx="6" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/>
+  <rect x="74" y="88" width="34" height="60" rx="4" fill="var(--blue-soft)"/><rect x="74" y="160" width="34" height="60" rx="4" fill="var(--blue-soft)"/>
+  <text x="175" y="160" text-anchor="middle" font-size="13">Bed</text>
+  <rect x="70" y="56" width="40" height="20" fill="var(--card)" stroke="var(--blue)"/><rect x="70" y="234" width="40" height="20" fill="var(--card)" stroke="var(--blue)"/>
+  <text x="185" y="270" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--blue)">SLEEP</text>
+  <!-- transition -->
+  <rect x="180" y="300" width="360" height="110" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-dasharray="6 4"/>
+  <rect x="380" y="370" width="150" height="34" fill="var(--card)" stroke="var(--warn)" stroke-width="2"/>
+  <text x="455" y="392" text-anchor="middle" font-size="12">Wardrobe</text>
+  <text x="290" y="365" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--warn)">TRANSITION</text>
+  <!-- screen divider -->
+  <line x1="340" y1="70" x2="340" y2="240" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+  <text x="345" y="262" font-size="11" fill="var(--muted)" style="fill:var(--muted)">open shelf / plant divider</text>
+  <!-- legend -->
+  <g font-size="13">
+    <text x="580" y="70" font-weight="700">Why it works</text>
+    <text x="580" y="98">• Desk side-on to window:</text>
+    <text x="594" y="116">daylight, no glare</text>
+    <text x="580" y="144">• Back of chair faces</text>
+    <text x="594" y="162">away from bed</text>
+    <text x="580" y="190">• Bed sees the door,</text>
+    <text x="594" y="208">not the desk</text>
+    <text x="580" y="236">• Divider breaks the</text>
+    <text x="594" y="254">line of sight</text>
+    <text x="580" y="282">• Clear 90 cm path</text>
+    <text x="594" y="300">from the door</text>
+  </g>
+</svg>
+<figcaption>Zoning concept. Open <a href="02-Floor-Planner.html">the interactive floor planner</a> to try this with your own room's measurements.</figcaption>
+</figure>
+
+<h3>Layout rules, in priority order</h3>
+<ol>
+  <li><b>Put the desk side-on (perpendicular) to the window.</b> A window behind the screen makes you squint, and a window behind you puts glare on the screen and leaves your face backlit on video calls. Side light is ideal. If the window is on your left and you're right-handed, your hand won't shadow your notes.</li>
+  <li><b>Keep the desk out of view from the bed</b>, or give it a way to "disappear": a folding screen, an open bookshelf divider, a curtain, or a desk hutch with doors. If you can't avoid seeing it, at least close the laptop and put it in a drawer at night.</li>
+  <li><b>Put the bed against a solid wall</b> where you can see the door. Avoid placing it right under a leaky or hot window, or directly in the AC's airflow.</li>
+  <li><b>Don't sit with your back to the door</b> if you can help it. A wall behind you feels calmer and gives a cleaner video-call background.</li>
+  <li><b>Protect circulation:</b> a 90 cm path from the door to the bed, desk and wardrobe. Leave 90 cm or more behind the desk chair so you can push back and stand up.</li>
+  <li><b>In a small room</b> (under about 10 m²), go vertical. Use wall shelves above the desk, a bed with storage drawers, a wall-mounted fold-down desk, or a slim 100–120 cm desk.</li>
+</ol>
+
+<h2 id="ergonomics">4. Desk ergonomics</h2>
+<figure>
+<svg viewBox="0 0 760 380" role="img" aria-label="Ergonomic seated posture diagram">
+  <line x1="40" y1="350" x2="720" y2="350" stroke="var(--muted)" stroke-width="2"/>
+  <!-- desk -->
+  <rect x="360" y="200" width="300" height="10" fill="var(--accent)"/>
+  <line x1="640" y1="210" x2="640" y2="350" stroke="var(--accent)" stroke-width="6"/>
+  <!-- monitor -->
+  <rect x="560" y="90" width="14" height="100" rx="3" fill="var(--ink)" />
+  <rect x="555" y="188" width="40" height="12" fill="var(--muted)"/>
+  <!-- chair -->
+  <rect x="200" y="250" width="130" height="12" rx="4" fill="var(--blue)"/>
+  <rect x="196" y="130" width="14" height="130" rx="6" fill="var(--blue)"/>
+  <line x1="265" y1="262" x2="265" y2="330" stroke="var(--blue)" stroke-width="6"/>
+  <line x1="230" y1="340" x2="300" y2="340" stroke="var(--blue)" stroke-width="6"/>
+  <!-- person -->
+  <circle cx="250" cy="92" r="26" fill="none" stroke="var(--ink)" stroke-width="4"/>
+  <line x1="245" y1="118" x2="230" y2="245" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="240" y1="150" x2="270" y2="205" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  <line x1="270" y1="205" x2="390" y2="198" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  <line x1="230" y1="245" x2="345" y2="245" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="345" y1="245" x2="345" y2="345" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="345" y1="345" x2="380" y2="345" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  <!-- eye line -->
+  <line x1="268" y1="88" x2="560" y2="88" stroke="var(--warn)" stroke-dasharray="6 5" stroke-width="2"/>
+  <line x1="268" y1="88" x2="560" y2="140" stroke="var(--warn)" stroke-width="2"/>
+  <text x="420" y="80" font-size="13">eye level = top of screen</text>
+  <text x="420" y="130" font-size="13">15–20° down to centre</text>
+  <!-- labels -->
+  <text x="470" y="235" font-size="13">50–100 cm (arm's length)</text>
+  <line x1="275" y1="225" x2="555" y2="225" stroke="var(--muted)" marker-end="" stroke-dasharray="2 3"/>
+  <text x="40" y="160" font-size="13">elbows 90–100°,</text>
+  <text x="40" y="176" font-size="13">shoulders relaxed</text>
+  <text x="120" y="290" font-size="13">lumbar support</text>
+  <text x="355" y="300" font-size="13">knees ≈ 90°, hips ≥ knees</text>
+  <text x="385" y="340" font-size="13">feet flat (or footrest)</text>
+</svg>
+<figcaption>Neutral seated posture: arms, screen and feet all set to your body.</figcaption>
+</figure>
+
+<div class="tablewrap"><table>
+<tr><th>Component</th><th>How to set it</th></tr>
+<tr><td>Chair</td><td>Adjust height until your feet are flat and your thighs are level or angled slightly down. Use lumbar support at the curve of your lower back. Leave 2–3 fingers of space between the seat edge and the back of your knees. Armrests should be level with the desk, or low enough not to lift your shoulders.</td></tr>
+<tr><td>Desk height</td><td>The surface should sit at relaxed-elbow height when seated, usually 68–76 cm. If the desk is too high, raise the chair and add a footrest. A sit-stand desk is the best upgrade if your budget allows. Aim to change position every 30–45 minutes rather than standing all day.</td></tr>
+<tr><td>Monitor</td><td>Place it straight ahead, about an arm's length away (50–100 cm), with the top line at or slightly below eye level. Put it side-on to the window. For two screens, put the main one centred, or put both centred with the seam in front of your nose if you use them equally.</td></tr>
+<tr><td>Laptop</td><td>Never work all day hunched over a laptop. Use a laptop stand with an external keyboard and mouse. This is the single best value-for-money upgrade.</td></tr>
+<tr><td>Keyboard &amp; mouse</td><td>Keep them close, at elbow height, with wrists straight. Put the mouse right beside the keyboard. A compact keyboard without a number pad brings the mouse closer.</td></tr>
+<tr><td>Webcam</td><td>Set it at eye level. Your key light (a lamp or the window) should be in front of you or to the side, never behind you.</td></tr>
+<tr><td>Eyes</td><td>Follow the 20-20-20 rule: every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds. A window view is perfect for this.</td></tr>
+</table></div>
+
+<h2 id="lighting">5. Light &amp; your body clock</h2>
+<p>Light is the main signal that sets your body clock. In 2022 an international expert consensus (Brown et al., <i>PLOS Biology</i>) gave practical targets: at least <b>250 lux melanopic EDI</b> at eye level during the day, at most <b>10 lux</b> in the 3 hours before sleep, and at most <b>1 lux</b> while sleeping. In plain terms: bright and cool-white by day, dim and amber at night, dark when asleep.</p>
+<h3>Layer three kinds of light</h3>
+<div class="grid">
+  <div class="card"><h4>1 · Ambient</h4><small>The ceiling light or an indirect uplighter. Use a dimmable, tunable-white smart bulb (2700–6500 K), or a cool bulb for the day plus a separate warm lamp for the evening.</small></div>
+  <div class="card"><h4>2 · Task</h4><small>A desk lamp with an asymmetric or adjustable head and CRI ≥ 90, aimed at your papers and not at the screen. Optionally add a monitor light bar, which lights the desk without screen glare.</small></div>
+  <div class="card"><h4>3 · Evening / accent</h4><small>A warm (≤ 2700 K) low lamp at the bedside, or an LED strip behind the headboard. Keep everything below eye level after sunset.</small></div>
+</div>
+<div class="tip"><b>Bias lighting:</b> a small, soft light behind the monitor reduces the contrast between a bright screen and a dark wall, which eases eye strain during late sessions.</div>
+<div class="tip"><b>Morning anchor:</b> open the curtains as soon as you wake and get outdoor light within the first hour if you can (even 10 minutes on a balcony). This sets your clock better than any lamp.</div>
+<div class="warn"><b>Sleep darkness:</b> use blackout curtains or a sleep mask, and cover standby LEDs with tape. Avoid using the main ceiling light at night; switch to the bedside lamp after dinner.</div>
+
+<h2 id="air">6. Air quality &amp; ventilation</h2>
+<p>This is the most overlooked factor. In a controlled DTU study, deep sleep was reduced at about 1,300 ppm CO₂ compared with 750 ppm. A 2025 review of 17 studies (Akimoto et al., for ASHRAE) concluded that bedroom CO₂ should stay <b>below 1,000 ppm, preferably below 800 ppm</b>. That needs roughly 8 L/s of fresh air per person, which is more than many homes get with the door and windows shut.</p>
+<ul class="check">
+  <li><b>Buy an NDIR CO₂ monitor.</b> It's the cheapest way to see the problem. Avoid "eCO₂/TVOC-only" sensors, which estimate rather than measure CO₂.</li>
+  <li>Sleep with a window open a crack, or the door open, or run an exhaust or trickle vent. Cross-ventilation (window plus a door or second window) works best.</li>
+  <li>Air the room out for 5–10 minutes in the morning and again before bed.</li>
+  <li><b>Dust and outdoor pollution (PM2.5):</b> if you live near traffic or in a city with smog seasons, run a HEPA purifier. Size it so its CADR (in m³/h) is at least about 5× the room volume, which gives about 5 air changes per hour.</li>
+  <li><b>VOCs:</b> choose low-VOC paint, and air out new flat-pack furniture and mattresses for a few days before sleeping beside them.</li>
+  <li>Plants are good for mood and focus. Don't rely on them to clean the air, though: at realistic numbers their effect is tiny compared with ventilation.</li>
+</ul>
+
+<h2 id="thermal">7. Temperature &amp; humidity</h2>
+<p>Your core temperature naturally falls as you fall asleep, and a cool room helps. The Sleep Foundation suggests about <b>18 °C (65 °F)</b>, within a 15.5–20 °C (60–68 °F) range. People vary, though, and bedding changes the picture a lot. For focused work, 20–24 °C is comfortable.</p>
+<ul class="check">
+  <li><b>Hot climate:</b> set the AC to about 24–26 °C and add a ceiling or pedestal fan. Air movement feels 2–3 °C cooler and saves energy. Use breathable cotton or linen bedding. Close curtains on the sun-facing side by day.</li>
+  <li><b>Cold climate:</b> use a thicker duvet rather than heating the room. Warm feet (socks) help you fall asleep faster.</li>
+  <li>Keep humidity between 40 and 60 %. In humid monsoon weather, use the AC's dry mode or a dehumidifier to prevent mould. In dry winter air, a humidifier prevents scratchy throats.</li>
+  <li>Don't put the desk or bed in the direct blast of an AC or heater.</li>
+</ul>
+
+<h2 id="sound">8. Sound &amp; acoustics</h2>
+<p>The WHO recommends bedroom noise stay under about 30 dB(A) for undisturbed sleep. Bare rooms echo, which makes video calls sound hollow and the room feel tense.</p>
+<ul class="check">
+  <li>Soft surfaces absorb echo: a rug (most important), heavy curtains, an upholstered headboard, fabric pinboard and full bookshelves.</li>
+  <li>Seal gaps under the door (a draught stopper) and around windows. This helps with both noise and temperature.</li>
+  <li>Use a steady white or pink noise source (fan or app) if street noise wakes you, and good earplugs if needed.</li>
+  <li>For calls, use a headset or a decent USB microphone. A bookshelf behind you makes a good-looking background that also absorbs sound.</li>
+</ul>
+
+<h2 id="materials">9. Colour, materials &amp; nature (biophilic design)</h2>
+<div class="do-dont">
+  <div class="card do"><h4>Do</h4><ul class="check">
+    <li>Use muted, nature-derived colours: sage, soft blue-grey, warm white, sand, terracotta accents.</li>
+    <li>Choose a matte finish on walls (less glare).</li>
+    <li>Bring in natural textures: wood, cotton, linen, jute, cane.</li>
+    <li>Add 2–4 easy plants: pothos, snake plant, ZZ plant, peace lily.</li>
+    <li>Use a calm, slightly darker wall behind the bed and a light wall around the desk.</li>
+    <li>Keep the window view clear. Looking into the distance rests your eyes.</li>
+  </ul></div>
+  <div class="card dont"><h4>Avoid</h4><ul class="check x">
+    <li>Bright saturated reds or neon on large surfaces.</li>
+    <li>Glossy desk tops that reflect your lamp into your eyes.</li>
+    <li>Busy patterns directly behind the monitor.</li>
+    <li>Synthetic fabrics against your skin in hot weather.</li>
+    <li>Wall-mounted TV opposite the bed (a screen at bedtime).</li>
+  </ul></div>
+</div>
+
+<h2 id="storage">10. Storage, cables &amp; clutter</h2>
+<ul class="check">
+  <li><b>Use closed storage near the desk</b> (a drawer unit or cabinet). Work items go inside at shutdown, so the room "becomes a bedroom" again.</li>
+  <li><b>Manage cables:</b> mount a cable tray under the desk, stick a surge-protected power strip under it, add Velcro ties, and run one cable down a desk leg.</li>
+  <li><b>Charge your phone outside arm's reach of the bed</b>, ideally at the desk. Use a cheap alarm clock instead. This one habit removes most late-night scrolling.</li>
+  <li><b>Wi-Fi:</b> if the signal is weak, a wired ethernet connection or a mesh node beats a better laptop.</li>
+  <li><b>Use a one-in, one-out rule</b> for surfaces: the desk and nightstand stay about 70 % clear.</li>
+</ul>
+
+<h2 id="sleep">11. Sleep zone essentials</h2>
+<div class="grid">
+  <div class="card"><h4>Mattress &amp; pillow</h4><small>Your spine should stay neutral. Side sleepers need a higher pillow, and back sleepers a medium one. Replace a mattress at around 7–10 years, or sooner if it sags.</small></div>
+  <div class="card"><h4>Dark</h4><small>Blackout curtains, no standby LEDs, no screens in bed.</small></div>
+  <div class="card"><h4>Cool &amp; fresh</h4><small>About 18 °C (or AC plus fan), CO₂ under 1,000 ppm, breathable bedding.</small></div>
+  <div class="card"><h4>Quiet</h4><small>Rug, curtains, door seal, white noise if needed.</small></div>
+  <div class="card"><h4>Consistent</h4><small>The same wake time every day, weekends included. This matters more than bedtime.</small></div>
+  <div class="card"><h4>Bed = sleep</h4><small>No laptop in bed. If you can't sleep after about 20 minutes, get up and read in dim light, then return.</small></div>
+</div>
+
+<h2 id="day">12. A day in the room</h2>
+<figure>
+<svg viewBox="0 0 760 210" role="img" aria-label="24-hour lighting and environment timeline">
+  <defs>
+    <linearGradient id="lt" x1="0" x2="1">
+      <stop offset="0" stop-color="#1b2340"/>
+      <stop offset=".27" stop-color="#1b2340"/>
+      <stop offset=".3" stop-color="#ffd59a"/>
+      <stop offset=".38" stop-color="#dfefff"/>
+      <stop offset=".72" stop-color="#dfefff"/>
+      <stop offset=".78" stop-color="#ffcf8a"/>
+      <stop offset=".88" stop-color="#e08a3c"/>
+      <stop offset=".93" stop-color="#1b2340"/>
+      <stop offset="1" stop-color="#1b2340"/>
+    </linearGradient>
+  </defs>
+  <rect x="30" y="40" width="700" height="46" rx="10" fill="url(#lt)"/>
+  <g font-size="12">
+    <text x="30" y="30">00:00</text><text x="205" y="30">06:00</text><text x="380" y="30">12:00</text><text x="555" y="30">18:00</text><text x="700" y="30">24:00</text>
+  </g>
+  <g font-size="12">
+    <line x1="240" y1="86" x2="240" y2="110" stroke="var(--muted)"/><text x="240" y="125" text-anchor="middle">Wake · curtains open</text><text x="240" y="141" text-anchor="middle">air out 10 min</text>
+    <line x1="300" y1="86" x2="300" y2="150" stroke="var(--muted)"/><text x="300" y="165" text-anchor="middle">Deep work · cool white</text><text x="300" y="181" text-anchor="middle">4000–5000 K · 500 lux</text>
+    <line x1="530" y1="86" x2="530" y2="110" stroke="var(--muted)"/><text x="530" y="125" text-anchor="middle">Shutdown ritual</text><text x="530" y="141" text-anchor="middle">desk cleared</text>
+    <line x1="610" y1="86" x2="610" y2="150" stroke="var(--muted)"/><text x="610" y="165" text-anchor="middle">Warm lamps only</text><text x="610" y="181" text-anchor="middle">≤ 2700 K, low</text>
+    <line x1="675" y1="86" x2="675" y2="110" stroke="var(--muted)"/><text x="690" y="125" text-anchor="middle">Lights out · ~18 °C</text><text x="690" y="141" text-anchor="middle">window cracked</text>
+  </g>
+</svg>
+<figcaption>Example for a 07:00 wake / 23:00 sleep schedule. Shift it to match your own.</figcaption>
+</figure>
+
+<h2 id="plan">13. 4-week implementation plan</h2>
+<p>Do the free and cheap things first; they deliver most of the benefit. A full checklist with a shopping list and budget tracker is in <a href="03-Checklist-and-Shopping.html">the checklist page</a>.</p>
+<div class="phase"><b>Week 1<br>Measure &amp; declutter</b><div>Measure the room (see below). Remove everything that doesn't belong to sleep or work. Try 2–3 layouts in the <a href="02-Floor-Planner.html">floor planner</a> before moving any furniture. Start the phone-charges-at-desk rule.</div></div>
+<div class="phase"><b>Week 2<br>Layout &amp; ergonomics</b><div>Move the desk side-on to the window and the bed against a solid wall. Set the chair and desk heights. Get a laptop stand, keyboard and mouse. Tame cables.</div></div>
+<div class="phase"><b>Week 3<br>Light, air, sleep</b><div>Add a task lamp and a warm bedside lamp (or tunable bulbs). Put up blackout curtains. Buy a CO₂ monitor and a thermo-hygrometer, then fix ventilation based on what you measure. Add a rug.</div></div>
+<div class="phase"><b>Week 4<br>Comfort &amp; character</b><div>Add plants, a divider or shelf, art and textiles in your colour palette. Fine-tune with a week of notes: when do you feel sleepy, stiff or distracted? Adjust.</div></div>
+
+<h2 id="measure">14. How to measure your room</h2>
+<ol>
+  <li>Measure wall-to-wall length and width at floor level, in centimetres.</li>
+  <li>Measure the ceiling height (for the air-volume and purifier calculation).</li>
+  <li>Note the position and width of every <b>door</b> (and which way it swings), <b>window</b> (and sill height), <b>AC unit</b>, <b>power socket</b>, <b>switch</b>, radiator, pillar and built-in cupboard. Measure each from the nearest corner.</li>
+  <li>Note which direction the window faces (morning or afternoon sun).</li>
+  <li>Measure the furniture you're keeping: bed, wardrobe, desk, chair.</li>
+  <li>Enter all of this into the <a href="02-Floor-Planner.html">floor planner</a>.</li>
+</ol>
+
+<h2 id="sources">15. Sources</h2>
+<ul class="sources">
+  <li>Brown T.M. et al. (2022). Recommendations for daytime, evening, and nighttime indoor light exposure. <i>PLOS Biology</i> 20(3): e3001571. <a href="https://doi.org/10.1371/journal.pbio.3001571">doi.org/10.1371/journal.pbio.3001571</a></li>
+  <li>Akimoto M. et al. (2025). Review of bedroom ventilation and sleep quality (ASHRAE RP-1837), Waseda University. <a href="https://www.waseda.jp/top/en/news/86065">waseda.jp/top/en/news/86065</a></li>
+  <li>DTU: Ventilation causing an average CO₂ concentration of 1000 ppm… <a href="https://orbit.dtu.dk/en/publications/ventilation-causing-an-average-cosub2sub-concentration-of-1000-pp/">orbit.dtu.dk</a></li>
+  <li>Effects of bedroom CO₂ on sleep (Beijing home study), <i>Buildings</i> 13(11): 2768 (2023). <a href="https://www.mdpi.com/2075-5309/13/11/2768/htm">mdpi.com</a></li>
+  <li>Sleep Foundation: Best temperature for sleep. <a href="https://www.sleepfoundation.org/bedroom-environment/best-temperature-for-sleep">sleepfoundation.org</a></li>
+  <li>OSHA Computer Workstations eTool: Monitors. <a href="https://www.osha.gov/etools/computer-workstations/components/monitors">osha.gov</a></li>
+  <li>WHO Night Noise Guidelines for Europe (2009); WHO Environmental Noise Guidelines (2018).</li>
+  <li>EN 12464-1: Light and lighting of work places (500 lux for writing, reading and data processing).</li>
+</ul>
+<p style="color:var(--muted);font-size:13px">This guide offers general wellbeing and design information, not medical advice. For persistent pain or sleep problems, see a physiotherapist or doctor.</p>
+</div>
+</body>
+</html>

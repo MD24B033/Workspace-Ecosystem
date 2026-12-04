@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------
+# ESPHome firmware: warm/cool LED strip along the dark wood panel (headboard wall)
+#
+# Hardware (low voltage only, plugs into a socket):
+#   - 5 m 24 V CCT COB LED strip (two channels: warm 2700 K + cool 6500 K), in an
+#     aluminium channel with a diffuser, along the top of the wood panel, facing down
+#   - 24 V 5 A (120 W) adapter, sized for the strip with ~25% headroom
+#   - ESP32 dev board, powered by a small 24 V -> 5 V buck converter (e.g. MP1584)
+#   - 2 logic-level N-MOSFETs (IRLZ44N or an AO3400 MOSFET module), one per channel:
+#       GPIO25 -> 100 Ω -> gate (warm),  GPIO26 -> 100 Ω -> gate (cool),
+#       10 kΩ gate-to-GND pull-downs, sources to GND, drains to strip WW- / CW-,
+#       strip + to 24 V +. Common GND between the ESP32, buck converter and adapter.
+#
+# Controlled by: room-voice-engine (devices.yaml: headboard_strip, driver esphome),
+# Home Assistant, and its own web page at http://headboard-strip.local
+# ---------------------------------------------------------------
+
+esphome:
+  name: headboard-strip
+  friendly_name: Headboard Strip
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+captive_portal:
+web_server:
+  port: 80
+  version: 3
+  auth:
+    username: admin
+    password: !secret web_password
+
+time:
+  - platform: sntp
+    id: clock
+    timezone: Asia/Kolkata
+
+output:
+  - platform: ledc
+    pin: GPIO25
+    id: warm_out
+    frequency: 19531 Hz      # high PWM frequency = no flicker on camera / to the eye
+  - platform: ledc
+    pin: GPIO26
+    id: cool_out
+    frequency: 19531 Hz
+
+light:
+  - platform: cwww
+    id: headboard_strip
+    name: "Headboard strip"
+    warm_white: warm_out
+    cold_white: cool_out
+    warm_white_color_temperature: 2700 K
+    cold_white_color_temperature: 6500 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 1s
+    restore_mode: RESTORE_DEFAULT_OFF
+    effects:
+      - automation:
+          name: "Sunrise (20 min)"
+          sequence:
+            - light.turn_on: {id: headboard_strip, brightness: 1%, color_temperature: 2700 K, transition_length: 0s}
+            - light.turn_on: {id: headboard_strip, brightness: 100%, color_temperature: 4000 K, transition_length: 20min}
+      - automation:
+          name: "Wind-down (30 min)"
+          sequence:
+            - light.turn_on: {id: headboard_strip, brightness: 10%, color_temperature: 2700 K, transition_length: 30min}
+
+# Circadian safety net: after 21:00 the strip never goes cooler than 2700 K, even if asked.
+interval:
+  - interval: 1min
+    then:
+      - if:
+          condition:
+            and:
+              - light.is_on: headboard_strip
+              - lambda: |-
+                  auto now = id(clock).now();
+                  return now.is_valid() && (now.hour >= 21 || now.hour < 6);
+              - lambda: 'return id(headboard_strip).current_values.get_color_temperature() < 360;'  # mireds; 360 ≈ 2780 K
+          then:
+            - light.turn_on: {id: headboard_strip, color_temperature: 2700 K, transition_length: 10s}

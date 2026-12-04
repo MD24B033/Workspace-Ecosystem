@@ -1,0 +1,41 @@
+# Link Guardian: runs on the drone's companion computer (Raspberry Pi) next to
+# the ArduPilot flight controller. Decides what to do when the cellular link
+# weakens or drops. Tune these on the ground and in short, low hops first.
+
+ground_sysid: 255            # MAVLink system id of your ground station (QGC / Mission Planner / dashboard)
+
+link:
+  lost_after_s: 5            # no ground heartbeat this long = link LOST
+  recover_after_s: 3         # heartbeats must be back this long before trusting the link again
+
+signal:                      # LTE quality thresholds (from the modem)
+  good_rsrp_dbm: -100        # >= this AND sinr >= good_sinr_db = a "good signal" breadcrumb
+  good_sinr_db: 3
+  poor_rsrp_dbm: -112        # below this = DEGRADED warning to the operator
+
+breadcrumbs:                 # trail of places where the signal was good
+  every_s: 5
+  min_spacing_m: 25
+  max_points: 2000
+
+seek:                        # "go back to where the signal was good"
+  enabled: true
+  altitude_m: 60             # climb to at least this (above home) while seeking: clears trees, sees more towers
+  max_seconds: 75            # total seek budget, then fly home (MUST be < ArduPilot FS_GCS_TIMEOUT)
+  wait_at_point_s: 15        # hover this long at a breadcrumb waiting for the link
+  max_points_to_try: 2
+  never_farther_than_now_m: 30   # a seek target may not be farther from home than we are now (+ this margin)
+
+battery:                     # "can I still get home?" check, every second, in every state
+  reserve_pct: 20            # land with at least this much left
+  drain_pct_per_min: 3.5     # MEASURE THIS: % used per minute of cruise on your drone
+  cruise_speed_ms: 8
+  land_pct: 3                # % needed for descent and precision landing
+
+fence:                       # a second fence on top of ArduPilot's own FENCE_* parameters
+  radius_m: 500              # set to what your permission allows (VLOS without DGCA BVLOS approval)
+  max_alt_m: 120             # 400 ft legal ceiling
+
+mavlink:
+  connection: udpin:127.0.0.1:14551   # from mavlink-router on the companion
+  modem: mmcli                         # mmcli (ModemManager) | at:/dev/ttyUSB2 (SIM7600 AT port)

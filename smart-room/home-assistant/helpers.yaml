@@ -1,0 +1,101 @@
+# ---------------------------------------------------------------
+# Bedroom workspace: helpers, voice intents (Home Assistant package)
+# Put this file in   /config/packages/bedroom_helpers.yaml
+# and make sure configuration.yaml contains:
+#
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# Then restart Home Assistant.
+# ---------------------------------------------------------------
+
+input_datetime:
+  wake_time:
+    name: Wake-up time
+    has_date: false
+    has_time: true
+    initial: "07:00"
+  bed_time:
+    name: Bedtime
+    has_date: false
+    has_time: true
+    initial: "23:00"
+
+input_boolean:
+  work_mode:
+    name: Work mode
+    icon: mdi:laptop
+  sleep_mode:
+    name: Sleep mode
+    icon: mdi:sleep
+
+input_number:
+  day_ac_temp:
+    name: Day AC temperature
+    min: 20
+    max: 28
+    step: 0.5
+    initial: 24.5
+    unit_of_measurement: "°C"
+  night_ac_temp:
+    name: Night AC temperature
+    min: 18
+    max: 28
+    step: 0.5
+    initial: 25
+    unit_of_measurement: "°C"
+
+timer:
+  focus:
+    name: Focus session
+    duration: "00:50:00"
+
+# Voice intents used by custom_sentences/en/bedroom.yaml (local Assist only)
+intent_script:
+  StartWork:
+    action:
+      - action: script.start_work
+    speech:
+      text: "Work mode on. Have a good session."
+  EndWork:
+    action:
+      - action: script.end_work
+    speech:
+      text: "Work is done for today. Switching the room to evening."
+  GoodNight:
+    action:
+      - action: script.good_night
+    speech:
+      text: "Good night. Sleep well."
+  GoodMorning:
+    action:
+      - action: script.good_morning
+    speech:
+      text: "Good morning. Opening the curtains."
+  FocusMode:
+    action:
+      - action: script.focus_mode
+    speech:
+      text: "Focus mode for fifty minutes."
+  RelaxMode:
+    action:
+      - action: script.relax_mode
+    speech:
+      text: "Relax mode."
+  AirReport:
+    speech:
+      text: >-
+        {% set co2 = states('sensor.bedroom_air_co2') | int(0) %}
+        CO2 is {{ co2 }} parts per million,
+        {{ 'which is good' if co2 < 800 else ('which is okay' if co2 < 1000 else 'which is high, please open a window') }}.
+        It's {{ states('sensor.bedroom_air_temperature') | round(1) }} degrees
+        and {{ states('sensor.bedroom_air_humidity') | round(0) | int }} percent humidity.
+  SetWakeTime:
+    action:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.wake_time
+        data:
+          time: "{{ '%02d:%02d:00' | format(hour | int, (minute | default(0)) | int) }}"
+    speech:
+      text: "Wake-up set to {{ hour }}:{{ '%02d' | format((minute | default(0)) | int) }}."

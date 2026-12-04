@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay Board Design</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--red:#b3261e;--red-soft:#f8e3e3;--blue:#2c5b86;--blue-soft:#e4edf6;--code:#f1eee7;--wire:#1f2a24;--hv:#c0392b;--lv:#2c5b86;--paper:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--red:#f08a80;--red-soft:#3a1f1f;--blue:#8ab8e0;--blue-soft:#1b2a38;--code:#111714;--wire:#dfe7e2;--hv:#ff7b6b;--lv:#8ab8e0;--paper:#18201c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+a{color:var(--blue)}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:6px 0 10px}
+h2{font-size:24px;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:22px 0 6px}
+.lead{font-size:18px;color:var(--muted);max-width:820px}
+.danger{background:var(--red-soft);border-left:4px solid var(--red);padding:12px 16px;border-radius:8px;margin:14px 0}
+.warn{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
+.tip{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0}
+figure{margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+figure svg{min-width:860px;width:100%;height:auto;display:block}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+svg text{fill:var(--ink);font-family:"Segoe UI",system-ui,sans-serif}
+.w{stroke:var(--wire);stroke-width:2;fill:none}
+.hv{stroke:var(--hv);stroke-width:3;fill:none}
+.lv{stroke:var(--lv);stroke-width:2;fill:none}
+.box{fill:var(--card);stroke:var(--wire);stroke-width:2}
+.part{fill:var(--card);stroke:var(--wire);stroke-width:2}
+.dot{fill:var(--wire)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px;min-width:680px;margin:10px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+ol li,ul li{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h4{margin:0 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">← Back to the workspace hub</a>
+<div class="kicker">Report 05 · Electronics</div>
+<h1>4-channel Wi-Fi relay board for the room</h1>
+<p class="lead">This is a proper relay board: ESP32-controlled, with 4 relay channels for the ceiling light, ceiling fan, exhaust fan and desk power, and 2 low-voltage wall-switch inputs. It has an isolated power supply, fusing, surge protection, flyback protection and safe creepage between mains and logic. It runs ESPHome, so it works with the voice engine, the control dashboard and Home Assistant, and the wall switches keep working even if Wi-Fi is down.</p>
+
+<div class="danger"><b>Read this first: mains voltage (230 V in India) can kill and can start fires.</b>
+<ul>
+<li>Build and test the board <b>on low voltage first</b> (a 12 V lamp on the relay contacts) before mains ever touches it.</li>
+<li>The mains side (the L/N input and load wiring) must be <b>connected by a licensed electrician</b>, behind the circuit's MCB, inside a closed flame-retardant enclosure. Never work on it while it's powered.</li>
+<li>Hand-soldered perfboard is fine for the low-voltage half, but the mains half should be a <b>real PCB</b> with the clearances below, or use a pre-made relay module rated for 250 VAC that has an isolation slot.</li>
+<li>Never switch an AC, geyser/water heater or room heater with this board.</li>
+<li>If any of this feels unfamiliar, buy certified in-wall relays (Shelly, Sonoff) instead. They integrate the same way.</li>
+</ul></div>
+
+<h2>1. What it does</h2>
+<div class="grid">
+  <div class="card"><h4>4 outputs</h4><small>K1 ceiling light · K2 ceiling fan (on/off) · K3 exhaust fan · K4 desk power strip. Each is 10 A / 250 VAC rated, run at ≤ 2 A for a big safety margin.</small></div>
+  <div class="card"><h4>2 inputs</h4><small>The existing wall switches are rewired to switch only 3.3 V (not mains). They toggle K1/K2 locally on the board, which works without Wi-Fi.</small></div>
+  <div class="card"><h4>Controlled by</h4><small>Voice ("turn on the fan" / "fan band kar do"), the control dashboard, Home Assistant, the REST API, or the wall switches.</small></div>
+  <div class="card"><h4>Fail-safe</h4><small>All relays start OFF on power-up. The firmware has a watchdog. The physical switches always work.</small></div>
+</div>
+
+<h2>2. Schematic</h2>
+<figure>
+<svg viewBox="0 0 1120 820" role="img" aria-label="Relay board schematic">
+  <!-- ===== POWER SUPPLY ===== -->
+  <text x="20" y="28" font-size="15" font-weight="700">A · ISOLATED POWER SUPPLY</text>
+  <rect x="20" y="40" width="520" height="250" rx="10" fill="none" stroke="var(--hv)" stroke-dasharray="6 5"/>
+  <text x="30" y="62" font-size="12" style="fill:var(--hv)">MAINS SIDE (230 VAC)</text>
+  <!-- terminals -->
+  <circle cx="45" cy="100" r="7" class="part"/><text x="30" y="85" font-size="13" font-weight="700">L</text>
+  <circle cx="45" cy="230" r="7" class="part"/><text x="30" y="255" font-size="13" font-weight="700">N</text>
+  <text x="60" y="275" font-size="11" style="fill:var(--muted)">J1 · 2-pin 300 V terminal</text>
+  <!-- fuse -->
+  <line x1="52" y1="100" x2="95" y2="100" class="hv"/>
+  <rect x="95" y="90" width="50" height="20" rx="4" class="part"/><line x1="100" y1="100" x2="140" y2="100" stroke="var(--wire)" stroke-width="1.5"/>
+  <text x="95" y="82" font-size="12">F1 500 mA T</text>
+  <line x1="145" y1="100" x2="300" y2="100" class="hv"/>
+  <!-- MOV -->
+  <circle cx="195" cy="100" r="4" class="dot"/><line x1="195" y1="100" x2="195" y2="145" class="hv"/>
+  <rect x="183" y="145" width="24" height="40" rx="3" class="part"/><line x1="183" y1="180" x2="207" y2="150" stroke="var(--wire)" stroke-width="1.5"/>
+  <text x="212" y="162" font-size="12">RV1 MOV</text><text x="212" y="177" font-size="11" style="fill:var(--muted)">14D471K (275 VAC)</text>
+  <line x1="195" y1="185" x2="195" y2="230" class="hv"/><circle cx="195" cy="230" r="4" class="dot"/>
+  <line x1="52" y1="230" x2="300" y2="230" class="hv"/>
+  <!-- HLK -->
+  <rect x="300" y="80" width="130" height="170" rx="8" class="box"/>
+  <text x="365" y="150" text-anchor="middle" font-size="14" font-weight="700">PS1</text>
+  <text x="365" y="168" text-anchor="middle" font-size="12">HLK-5M05</text>
+  <text x="365" y="184" text-anchor="middle" font-size="11" style="fill:var(--muted)">isolated 5 V / 1 A</text>
+  <text x="308" y="104" font-size="11">AC</text><text x="308" y="236" font-size="11">AC</text>
+  <text x="400" y="104" font-size="11">+5V</text><text x="400" y="236" font-size="11">GND</text>
+  <line x1="365" y1="80" x2="365" y2="250" stroke="var(--muted)" stroke-dasharray="3 4"/>
+  <!-- 5V rail -->
+  <line x1="430" y1="100" x2="560" y2="100" class="lv"/>
+  <line x1="430" y1="230" x2="560" y2="230" class="lv"/>
+  <!-- C1 C2 -->
+  <circle cx="470" cy="100" r="4" class="dot"/><circle cx="470" cy="230" r="4" class="dot"/>
+  <line x1="470" y1="100" x2="470" y2="155" class="lv"/><line x1="455" y1="155" x2="485" y2="155" stroke="var(--wire)" stroke-width="3"/>
+  <path d="M455 168 Q470 160 485 168" class="w"/><line x1="470" y1="165" x2="470" y2="230" class="lv"/>
+  <text x="440" y="200" font-size="11">C1 470µF</text>
+  <circle cx="515" cy="100" r="4" class="dot"/><circle cx="515" cy="230" r="4" class="dot"/>
+  <line x1="515" y1="100" x2="515" y2="157" class="lv"/><line x1="502" y1="157" x2="528" y2="157" stroke="var(--wire)" stroke-width="3"/>
+  <line x1="502" y1="166" x2="528" y2="166" stroke="var(--wire)" stroke-width="3"/><line x1="515" y1="166" x2="515" y2="230" class="lv"/>
+  <text x="497" y="200" font-size="11">C2 100n</text>
+  <text x="570" y="96" font-size="13" font-weight="700" style="fill:var(--lv)">+5V</text>
+  <text x="570" y="235" font-size="13" font-weight="700" style="fill:var(--lv)">GND</text>
+  <!-- isolation barrier label -->
+  <text x="365" y="275" text-anchor="middle" font-size="11" style="fill:var(--hv)">↑ isolation barrier inside module (3 kV) ↑</text>
+
+  <!-- ===== 3V3 regulator ===== -->
+  <text x="620" y="28" font-size="15" font-weight="700">B · 3.3 V REGULATOR</text>
+  <rect x="660" y="80" width="120" height="70" rx="6" class="box"/>
+  <text x="720" y="110" text-anchor="middle" font-size="13" font-weight="700">U1 AMS1117-3.3</text>
+  <text x="720" y="128" text-anchor="middle" font-size="11" style="fill:var(--muted)">(or AP2112K-3.3)</text>
+  <text x="666" y="96" font-size="10">IN</text><text x="755" y="96" font-size="10">OUT</text><text x="712" y="146" font-size="10">GND</text>
+  <line x1="610" y1="100" x2="660" y2="100" class="lv"/><text x="606" y="96" font-size="11" text-anchor="end">+5V</text>
+  <line x1="780" y1="100" x2="900" y2="100" class="lv"/>
+  <line x1="720" y1="150" x2="720" y2="200" class="lv"/><line x1="705" y1="200" x2="735" y2="200" class="w"/><line x1="710" y1="206" x2="730" y2="206" class="w"/><line x1="715" y1="212" x2="725" y2="212" class="w"/>
+  <circle cx="830" cy="100" r="4" class="dot"/><line x1="830" y1="100" x2="830" y2="150" class="lv"/>
+  <line x1="815" y1="150" x2="845" y2="150" stroke="var(--wire)" stroke-width="3"/><line x1="815" y1="159" x2="845" y2="159" stroke="var(--wire)" stroke-width="3"/>
+  <line x1="830" y1="159" x2="830" y2="190" class="lv"/><line x1="815" y1="190" x2="845" y2="190" class="w"/>
+  <text x="850" y="160" font-size="11">C3 10µF + C4 100n</text>
+  <text x="905" y="105" font-size="13" font-weight="700" style="fill:var(--lv)">+3V3</text>
+  <text x="620" y="245" font-size="11" style="fill:var(--muted)">Only needed with a bare ESP32 module. A DevKit board</text>
+  <text x="620" y="261" font-size="11" style="fill:var(--muted)">has its own regulator: feed its 5V pin instead.</text>
+
+  <!-- ===== MCU ===== -->
+  <text x="20" y="330" font-size="15" font-weight="700">C · CONTROLLER</text>
+  <rect x="40" y="350" width="200" height="300" rx="10" class="box"/>
+  <text x="140" y="380" text-anchor="middle" font-size="14" font-weight="700">U2 ESP32</text>
+  <text x="140" y="397" text-anchor="middle" font-size="11" style="fill:var(--muted)">DevKitC-32E (WROOM-32E)</text>
+  <g font-size="12">
+    <text x="50" y="430">5V</text><text x="50" y="455">GND</text><text x="50" y="480">3V3</text>
+    <text x="232" y="430" text-anchor="end">GPIO16 ─ K1</text><text x="232" y="455" text-anchor="end">GPIO17 ─ K2</text>
+    <text x="232" y="480" text-anchor="end">GPIO18 ─ K3</text><text x="232" y="505" text-anchor="end">GPIO19 ─ K4</text>
+    <text x="232" y="545" text-anchor="end">GPIO25 ─ SW1</text><text x="232" y="570" text-anchor="end">GPIO26 ─ SW2</text>
+    <text x="232" y="610" text-anchor="end">GPIO2 ─ status LED</text><text x="232" y="635" text-anchor="end">GPIO0 ─ BOOT btn</text>
+  </g>
+  <line x1="240" y1="426" x2="300" y2="426" class="lv"/><text x="305" y="430" font-size="11" style="fill:var(--muted)">→ channel driver D (×4)</text>
+  <text x="40" y="675" font-size="11" style="fill:var(--muted)">Relay pins are boot-safe GPIOs (no strapping pins), so</text>
+  <text x="40" y="690" font-size="11" style="fill:var(--muted)">relays cannot click on during reset or flashing.</text>
+
+  <!-- ===== DRIVER ===== -->
+  <text x="430" y="330" font-size="15" font-weight="700">D · RELAY DRIVER (one of four)</text>
+  <text x="440" y="440" font-size="12">GPIO16</text>
+  <line x1="490" y1="436" x2="515" y2="436" class="lv"/>
+  <rect x="515" y="428" width="44" height="16" rx="3" class="part"/><text x="515" y="420" font-size="11">R1 1k</text>
+  <line x1="559" y1="436" x2="610" y2="436" class="lv"/>
+  <circle cx="585" cy="436" r="4" class="dot"/><line x1="585" y1="436" x2="585" y2="470" class="lv"/>
+  <rect x="577" y="470" width="16" height="40" rx="3" class="part"/><text x="598" y="494" font-size="11">R2 10k</text>
+  <line x1="585" y1="510" x2="585" y2="560" class="lv"/>
+  <!-- transistor -->
+  <circle cx="635" cy="436" r="26" fill="none" stroke="var(--wire)" stroke-width="2"/>
+  <line x1="618" y1="420" x2="618" y2="452" stroke="var(--wire)" stroke-width="3"/>
+  <line x1="610" y1="436" x2="618" y2="436" class="w"/>
+  <line x1="618" y1="428" x2="648" y2="410" class="w"/><line x1="618" y1="444" x2="648" y2="462" class="w"/>
+  <path d="M640 455 L648 462 L638 463" class="w"/>
+  <text x="668" y="440" font-size="12">Q1 S8050 / BC337</text><text x="668" y="456" font-size="11" style="fill:var(--muted)">(or AO3400 MOSFET)</text>
+  <line x1="648" y1="462" x2="648" y2="560" class="lv"/>
+  <line x1="560" y1="560" x2="700" y2="560" class="w"/><line x1="575" y1="567" x2="685" y2="567" class="w"/><line x1="595" y1="574" x2="665" y2="574" class="w"/>
+  <text x="705" y="566" font-size="12">GND</text>
+  <!-- coil -->
+  <line x1="648" y1="410" x2="648" y2="390" class="lv"/>
+  <rect x="628" y="350" width="40" height="40" rx="4" class="part"/><path d="M632 380 L664 360" class="w"/>
+  <text x="575" y="372" font-size="12" text-anchor="end">K1 coil</text><text x="575" y="387" font-size="11" text-anchor="end" style="fill:var(--muted)">5 V, ~72 mA</text>
+  <line x1="648" y1="350" x2="648" y2="345" class="lv"/>
+  <line x1="600" y1="345" x2="800" y2="345" class="lv"/><text x="805" y="349" font-size="13" font-weight="700" style="fill:var(--lv)">+5V</text>
+  <!-- flyback diode -->
+  <circle cx="648" cy="345" r="4" class="dot"/><circle cx="648" cy="400" r="4" class="dot"/>
+  <line x1="648" y1="400" x2="720" y2="400" class="lv"/><line x1="720" y1="400" x2="720" y2="385" class="lv"/>
+  <path d="M708 385 L732 385 L720 365 Z" class="part"/><line x1="708" y1="363" x2="732" y2="363" stroke="var(--wire)" stroke-width="3"/>
+  <line x1="720" y1="363" x2="720" y2="345" class="lv"/><circle cx="720" cy="345" r="4" class="dot"/>
+  <text x="738" y="380" font-size="11">D1 1N4148</text><text x="738" y="394" font-size="10" style="fill:var(--muted)">flyback</text>
+  <!-- LED -->
+  <circle cx="780" cy="345" r="4" class="dot"/><line x1="780" y1="345" x2="780" y2="352" class="lv"/>
+  <rect x="772" y="352" width="16" height="26" rx="3" class="part"/><text x="794" y="368" font-size="10">R3 2k2</text>
+  <path d="M770 384 L790 384 L780 398 Z" class="part"/><line x1="770" y1="398" x2="790" y2="398" class="w"/>
+  <text x="794" y="396" font-size="10">LED1</text>
+  <line x1="780" y1="398" x2="780" y2="410" class="lv"/><line x1="720" y1="410" x2="780" y2="410" class="lv"/><line x1="720" y1="400" x2="720" y2="410" class="lv"/>
+  <text x="440" y="610" font-size="11" style="fill:var(--muted)">R2 holds the relay OFF while the ESP32 boots.</text>
+  <text x="440" y="625" font-size="11" style="fill:var(--muted)">D1 absorbs the coil's voltage spike when it switches off.</text>
+  <text x="440" y="640" font-size="11" style="fill:var(--muted)">Repeat for K2–K4 on GPIO17/18/19 (or one ULN2003A for all four).</text>
+
+  <!-- ===== CONTACTS ===== -->
+  <text x="870" y="330" font-size="15" font-weight="700">E · MAINS CONTACTS</text>
+  <rect x="860" y="340" width="250" height="330" rx="10" fill="none" stroke="var(--hv)" stroke-dasharray="6 5"/>
+  <text x="870" y="362" font-size="11" style="fill:var(--hv)">≥ 6 mm creepage to anything left of this box</text>
+  <text x="880" y="395" font-size="12" font-weight="700">L in</text>
+  <line x1="910" y1="400" x2="940" y2="400" class="hv"/>
+  <rect x="940" y="390" width="46" height="20" rx="4" class="part"/><text x="940" y="384" font-size="11">F2 2 A T</text>
+  <line x1="986" y1="400" x2="1010" y2="400" class="hv"/><line x1="1010" y1="400" x2="1010" y2="440" class="hv"/>
+  <circle cx="1010" cy="445" r="5" class="part"/><text x="1020" y="449" font-size="11">COM</text>
+  <line x1="1010" y1="450" x2="1045" y2="480" class="hv"/>
+  <circle cx="1050" cy="485" r="5" class="part"/><text x="1060" y="489" font-size="11">NO</text>
+  <circle cx="970" cy="485" r="5" class="part"/><text x="938" y="489" font-size="11">NC</text>
+  <text x="990" y="520" text-anchor="middle" font-size="11" style="fill:var(--muted)">K1 contacts (SPDT, 10 A 250 VAC)</text>
+  <line x1="1050" y1="490" x2="1050" y2="560" class="hv"/>
+  <circle cx="1050" cy="565" r="7" class="part"/><text x="1062" y="569" font-size="12" font-weight="700">LOAD 1</text>
+  <circle cx="900" cy="565" r="7" class="part"/><text x="880" y="590" font-size="12" font-weight="700">N bus</text>
+  <text x="870" y="625" font-size="11" style="fill:var(--muted)">Snubber (fans only): 100 Ω ½ W + 100 nF X2</text>
+  <text x="870" y="640" font-size="11" style="fill:var(--muted)">across COM–NO. Skip it for LED lights (they glow).</text>
+  <text x="870" y="655" font-size="11" style="fill:var(--muted)">Repeat for K2–K4 with their own F2 fuse.</text>
+
+  <!-- ===== INPUT ===== -->
+  <text x="20" y="730" font-size="15" font-weight="700">F · WALL-SWITCH INPUT (×2, low voltage only)</text>
+  <text x="30" y="770" font-size="12">+3V3</text><line x1="70" y1="766" x2="110" y2="766" class="lv"/>
+  <rect x="110" y="758" width="44" height="16" rx="3" class="part"/><text x="110" y="752" font-size="11">R4 10k pull-up</text>
+  <line x1="154" y1="766" x2="250" y2="766" class="lv"/><circle cx="200" cy="766" r="4" class="dot"/>
+  <rect x="250" y="758" width="44" height="16" rx="3" class="part"/><text x="250" y="752" font-size="11">R5 1k</text>
+  <line x1="294" y1="766" x2="340" y2="766" class="lv"/><text x="345" y="770" font-size="12">GPIO25</text>
+  <line x1="200" y1="766" x2="200" y2="790" class="lv"/><line x1="188" y1="790" x2="212" y2="790" stroke="var(--wire)" stroke-width="3"/><line x1="188" y1="797" x2="212" y2="797" stroke="var(--wire)" stroke-width="3"/>
+  <text x="216" y="798" font-size="11">C5 100n</text>
+  <text x="420" y="760" font-size="11">Wall switch (now switching only 3.3 V) connects GPIO25 node → GND.</text>
+  <text x="420" y="776" font-size="11">Add a TVS/ESD diode (e.g. PESD5V0) at the terminal for long wire runs.</text>
+  <text x="420" y="792" font-size="11" style="fill:var(--red)">Never connect a switch that still carries mains to this input.</text>
+</svg>
+<figcaption>Blue = low voltage (5 V/3.3 V), red = mains. Each relay channel (D + E) is repeated four times. The relay itself provides the isolation between the coil (logic side) and its contacts (mains side).</figcaption>
+</figure>
+
+<h3>Why each part is there</h3>
+<div class="tablewrap"><table>
+<tr><th>Part</th><th>Job</th></tr>
+<tr><td>F1 500 mA slow-blow fuse</td><td>Protects the wiring if the power module fails short.</td></tr>
+<tr><td>RV1 MOV 14D471K</td><td>Clamps mains surges/spikes before they reach the power module. Use 14D271K on 120 V mains.</td></tr>
+<tr><td>PS1 HLK-5M05 (or HLK-PM05)</td><td>Certified, sealed AC→5 V converter with built-in isolation, so you never build a mains power supply yourself.</td></tr>
+<tr><td>C1 470 µF / C2 100 nF</td><td>Smooth the 5 V rail when relays click and Wi-Fi transmits (current spikes).</td></tr>
+<tr><td>R1 1 kΩ</td><td>Limits base current from the GPIO (~2.6 mA), enough to saturate the transistor for a 72 mA coil.</td></tr>
+<tr><td>R2 10 kΩ</td><td>Pull-down: the relay stays OFF while the ESP32 boots or if the pin floats.</td></tr>
+<tr><td>Q1 S8050 / BC337</td><td>The GPIO can't drive a relay coil directly (it can give ~12 mA, and the coil needs ~72 mA).</td></tr>
+<tr><td>D1 1N4148</td><td>Flyback diode: the collapsing coil field makes a high-voltage spike that would destroy Q1.</td></tr>
+<tr><td>F2 2 A slow-blow per channel</td><td>Each load gets its own protection, sized for the load rather than the wire.</td></tr>
+<tr><td>Snubber (fan channels)</td><td>Reduces arcing when switching inductive motors, so the contacts last longer and there's less interference.</td></tr>
+<tr><td>R4/R5/C5 (+ TVS)</td><td>Pull-up, current limit and noise filter for long switch wires, so ghost toggles don't happen.</td></tr>
+</table></div>
+
+<h2>3. Board layout rules (the safety-critical part)</h2>
+<figure>
+<svg viewBox="0 0 1000 380" role="img" aria-label="PCB zoning">
+  <rect x="20" y="20" width="960" height="320" rx="14" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+  <rect x="30" y="30" width="430" height="300" rx="10" fill="var(--blue-soft)" stroke="var(--lv)"/>
+  <text x="245" y="60" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--lv)">LOW-VOLTAGE ZONE (5 V / 3.3 V)</text>
+  <rect x="60" y="90" width="150" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="135" y="140" text-anchor="middle" font-size="13">ESP32 DevKit</text>
+  <rect x="230" y="90" width="200" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="330" y="132" text-anchor="middle" font-size="13">drivers Q1–Q4,</text><text x="330" y="150" text-anchor="middle" font-size="13">D1–D4, LEDs</text>
+  <rect x="60" y="210" width="150" height="80" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="135" y="245" text-anchor="middle" font-size="13">switch inputs</text><text x="135" y="263" text-anchor="middle" font-size="12">J3 terminal</text>
+  <rect x="230" y="210" width="200" height="80" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="330" y="245" text-anchor="middle" font-size="13">PS1 output side,</text><text x="330" y="263" text-anchor="middle" font-size="13">C1–C4</text>
+  <!-- slot -->
+  <rect x="470" y="30" width="14" height="300" fill="var(--bg)" stroke="var(--hv)" stroke-dasharray="4 3"/>
+  <text x="477" y="355" text-anchor="middle" font-size="12" style="fill:var(--hv)">milled slot / ≥ 6 mm gap</text>
+  <rect x="494" y="30" width="476" height="300" rx="10" fill="var(--red-soft)" stroke="var(--hv)"/>
+  <text x="732" y="60" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--hv)">MAINS ZONE (230 VAC)</text>
+  <g font-size="13">
+    <rect x="520" y="90" width="90" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="565" y="140" text-anchor="middle">K1</text>
+    <rect x="625" y="90" width="90" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="670" y="140" text-anchor="middle">K2</text>
+    <rect x="730" y="90" width="90" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="775" y="140" text-anchor="middle">K3</text>
+    <rect x="835" y="90" width="90" height="90" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="880" y="140" text-anchor="middle">K4</text>
+    <rect x="520" y="210" width="190" height="80" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="615" y="245" text-anchor="middle">PS1 input, F1, RV1</text><text x="615" y="263" text-anchor="middle" font-size="12">J1 L/N terminal</text>
+    <rect x="730" y="210" width="195" height="80" rx="6" fill="var(--card)" stroke="var(--wire)"/><text x="827" y="245" text-anchor="middle">F2 fuses + J2 load</text><text x="827" y="263" text-anchor="middle" font-size="12">terminals (8-pin)</text>
+  </g>
+</svg>
+<figcaption>Relays straddle the barrier: coil pins on the blue side, contact pins on the red side. Nothing else crosses the slot.</figcaption>
+</figure>
+<ul>
+  <li><b>Creepage ≥ 6 mm</b> (reinforced insulation at 230 V) between any mains copper and any low-voltage copper. Add a <b>milled slot</b> under each relay between coil and contact pins.</li>
+  <li><b>Mains traces:</b> ≥ 3 mm wide on 2 oz copper for 5 A, or 1 oz with solder-tinned/bus-wire reinforcement. Keep L traces short, and keep mains-to-mains gaps ≥ 3 mm.</li>
+  <li><b>Terminals:</b> screw terminals rated 300 V / 15 A, 5.08 mm pitch. Use ferrules on stranded wire. Strain-relieve every cable at the enclosure.</li>
+  <li><b>Enclosure:</b> closed UL94 V-0 (flame-retardant) ABS box or DIN-rail enclosure, with no exposed metal. If the box is metal, earth it. Leave ventilation room; the relays and PSU warm slightly.</li>
+  <li><b>No ground plane under the mains zone.</b> Pour the ground plane only on the low-voltage side.</li>
+  <li><b>Antenna:</b> keep the ESP32's antenna end off the PCB edge, with no copper or relays under or next to it.</li>
+</ul>
+
+<h2>4. Bill of materials (one board)</h2>
+<div class="tablewrap"><table>
+<tr><th>Ref</th><th>Part</th><th>Qty</th><th>Notes</th></tr>
+<tr><td>U2</td><td>ESP32-DevKitC-32E (WROOM-32E)</td><td>1</td><td>Or ESP32-C3 SuperMini (change the GPIOs in the firmware)</td></tr>
+<tr><td>PS1</td><td>Hi-Link HLK-5M05 or HLK-PM05 (5 V, 3–5 W, isolated)</td><td>1</td><td>Buy from a reputable seller; fakes exist</td></tr>
+<tr><td>U1</td><td>AMS1117-3.3 or AP2112K-3.3</td><td>1</td><td>Only with a bare ESP32 module</td></tr>
+<tr><td>K1–K4</td><td>5 V SPDT relay, 10 A 250 VAC (Songle SRD-05VDC-SL-C, Omron G5LE-1A, HF32F)</td><td>4</td><td>Prefer UL/VDE-marked parts</td></tr>
+<tr><td>Q1–Q4</td><td>S8050 / BC337 NPN (or AO3400 N-MOSFET + 100 Ω gate, 100 k pull-down)</td><td>4</td><td>Or one ULN2003A for all four (it has diodes built in)</td></tr>
+<tr><td>D1–D4</td><td>1N4148 (or 1N4007)</td><td>4</td><td>Flyback</td></tr>
+<tr><td>R1–R4 etc.</td><td>1 kΩ ×6, 10 kΩ ×6, 2.2 kΩ ×5, 100 Ω ½ W ×2</td><td>—</td><td>¼ W unless noted</td></tr>
+<tr><td>LED1–4 + status</td><td>3 mm LEDs</td><td>5</td><td>Relay state + Wi-Fi status</td></tr>
+<tr><td>C1</td><td>470 µF 16 V electrolytic</td><td>1</td><td></td></tr>
+<tr><td>C2–C5</td><td>100 nF ceramic ×4, 10 µF ×1</td><td>—</td><td></td></tr>
+<tr><td>Snubber C</td><td>100 nF X2 275 VAC</td><td>2</td><td>Fan channels only</td></tr>
+<tr><td>F1</td><td>500 mA T fuse + PCB holder</td><td>1</td><td></td></tr>
+<tr><td>F2 ×4</td><td>2 A T fuse + holders</td><td>4</td><td>Size each to its load</td></tr>
+<tr><td>RV1</td><td>MOV 14D471K (230 V) / 14D271K (120 V)</td><td>1</td><td></td></tr>
+<tr><td>J1–J3</td><td>5.08 mm screw terminals: 2-pin (L/N), 8-pin (loads), 3-pin (switches)</td><td>—</td><td>300 V rated</td></tr>
+<tr><td>—</td><td>UL94 V-0 enclosure, cable glands, ferrules, PESD5V0 TVS ×2</td><td>—</td><td></td></tr>
+</table></div>
+
+<h2>5. Build &amp; test procedure</h2>
+<ol>
+  <li><b>Logic first, no mains:</b> power the board from USB through the ESP32 DevKit. Flash <code>smart-room/esphome/relay-board.yaml</code> with the ESPHome Builder or <code>esphome run relay-board.yaml</code>.</li>
+  <li>Open <code>http://relay-board.local</code>. Toggle each relay: you should hear a click and see its LED. Press the wall-switch inputs (short GPIO25/26 to GND): K1/K2 toggle.</li>
+  <li><b>Low-voltage load test:</b> wire a 12 V lamp and a 12 V supply through each relay's COM/NO. Run it for an hour of switching; nothing should get warm.</li>
+  <li>Check for the 6 mm gap with calipers. Look for solder whiskers or flux bridges across the barrier. Clean the board with isopropyl alcohol.</li>
+  <li>Close it in the enclosure. <b>An electrician</b> connects L/N (from the room circuit's MCB) and the loads, checks polarity and earth, and runs an insulation test.</li>
+  <li>First mains power-up: stand back, enclosure closed, relays OFF. Then switch each load from the dashboard.</li>
+</ol>
+
+<h2>6. How it connects to the rest of the room</h2>
+<ul>
+  <li><b>Voice engine and control dashboard:</b> add the board to <code>room-voice-engine/devices.yaml</code> (driver <code>esphome</code>, host <code>relay-board.local</code>). Then "turn off the fan" / "light band kar do" and the dashboard toggles all control it directly.</li>
+  <li><b>Home Assistant:</b> it's auto-discovered through ESPHome. Name the entities <code>switch.ceiling_light</code> etc. to match the <a href="04-Smart-Room-Automation.html">automations</a>.</li>
+  <li><b>Ceiling light with a smart bulb:</b> leave K1 permanently ON (or unused) and let the dashboard dim the bulb. Use K1 for a plain bulb or tube light.</li>
+</ul>
+</div>
+</body>
+</html>

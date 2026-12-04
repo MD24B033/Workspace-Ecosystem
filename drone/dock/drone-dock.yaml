@@ -1,0 +1,239 @@
+# ---------------------------------------------------------------
+# ESPHome firmware: window drone dock (box mounted OUTSIDE the window)
+#
+# Hardware (all 12 V / 5 V; powered by a 12 V adapter indoors):
+#   GPIO16/17  H-bridge (BTS7960 / L298N) IN1/IN2 -> 12 V linear actuator (lid)
+#   GPIO18     latch servo (MG996R, metal gear)
+#   GPIO19     charge-pad enable (MOSFET / relay to the drone charger)
+#   GPIO25     lid fully-OPEN limit switch      (to GND, pull-up)
+#   GPIO26     lid fully-CLOSED limit switch    (to GND, pull-up)
+#   GPIO27     drone-present sensor (hall sensor + magnet on drone leg, or IR break-beam)
+#   GPIO14     obstruction IR beam across the lid opening (hand/drone in the way)
+#   GPIO32     rain sensor (digital out)
+#   GPIO33     cup anemometer (reed pulse)
+#   GPIO21/22  BME280 (temperature/humidity/pressure) on I2C
+#
+# Interlocks (the important part):
+#   * The lid never closes on an obstruction; if the beam breaks while closing, it re-opens.
+#   * The lid never closes while the drone is OUT (it must be able to land),
+#     unless you explicitly use "Force close".
+#   * "Launch ready" is true only when: lid fully open + latch released +
+#     drone present + no rain + wind below limit. The ground station checks it.
+#   * Rain with the drone home and no mission running -> lid closes automatically.
+# ---------------------------------------------------------------
+
+substitutions:
+  max_wind_ms: "8"            # don't launch above this wind speed
+
+esphome:
+  name: drone-dock
+  friendly_name: Drone Dock
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+captive_portal:
+web_server:
+  port: 80
+  version: 3
+  auth:
+    username: admin
+    password: !secret web_password
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+
+# ---------------------------------------------------------------- actuators
+switch:
+  - platform: gpio
+    pin: GPIO16
+    id: act_open
+    internal: true
+    interlock: [act_close]
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO17
+    id: act_close
+    internal: true
+    interlock: [act_open]
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO19
+    id: charger
+    name: "Drone charger"
+    restore_mode: ALWAYS_OFF
+
+  # Set ON by the ground station / guardian while the drone is out on a flight.
+  - platform: template
+    id: mission_active
+    name: "Mission active"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  # The user-facing control (voice: "open the drone hatch"). ON = open, OFF = close (guarded).
+  - platform: template
+    id: drone_hatch
+    name: "Drone hatch"
+    icon: mdi:garage-variant
+    lambda: return id(lid_open_limit).state;
+    turn_on_action:
+      - script.execute: open_lid
+    turn_off_action:
+      - script.execute: close_lid_guarded
+
+output:
+  - platform: ledc
+    pin: GPIO18
+    id: latch_pwm
+    frequency: 50 Hz
+
+servo:
+  - id: latch
+    output: latch_pwm
+    auto_detach_time: 1s
+
+cover:
+  - platform: endstop
+    id: dock_lid
+    name: "Dock lid"
+    internal: true             # use the guarded "Drone hatch" switch instead
+    open_endstop: lid_open_limit
+    close_endstop: lid_closed_limit
+    open_duration: 12s
+    close_duration: 12s
+    max_duration: 18s          # motor cut-off if a limit switch fails
+    open_action:
+      - servo.write: {id: latch, level: -100%}   # release latch first
+      - delay: 600ms
+      - switch.turn_on: act_open
+    close_action:
+      - switch.turn_on: act_close
+    stop_action:
+      - switch.turn_off: act_open
+      - switch.turn_off: act_close
+
+script:
+  - id: open_lid
+    then:
+      - cover.open: dock_lid
+  - id: close_lid_guarded
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: obstruction
+          then:
+            - logger.log: {format: "Close refused: something is in the opening", level: WARN}
+          else:
+            - if:
+                condition:
+                  binary_sensor.is_off: drone_present
+                then:
+                  - logger.log: {format: "Close refused: drone is not in the dock", level: WARN}
+                else:
+                  - switch.turn_off: charger
+                  - cover.close: dock_lid
+
+button:
+  - platform: template
+    name: "Force close (drone away)"
+    icon: mdi:alert
+    on_press:
+      - if:
+          condition:
+            binary_sensor.is_off: obstruction
+          then:
+            - cover.close: dock_lid
+  - platform: template
+    name: "Stop lid"
+    on_press:
+      - cover.stop: dock_lid
+
+# ---------------------------------------------------------------- sensors
+binary_sensor:
+  - platform: gpio
+    id: lid_open_limit
+    name: "Lid fully open"
+    pin: {number: GPIO25, mode: INPUT_PULLUP, inverted: true}
+  - platform: gpio
+    id: lid_closed_limit
+    name: "Lid fully closed"
+    pin: {number: GPIO26, mode: INPUT_PULLUP, inverted: true}
+    on_press:
+      - delay: 300ms
+      - servo.write: {id: latch, level: 100%}    # lock once fully closed
+  - platform: gpio
+    id: drone_present
+    name: "Drone in dock"
+    pin: {number: GPIO27, mode: INPUT_PULLUP, inverted: true}
+    filters: [delayed_on_off: 2s]
+    on_press:
+      - switch.turn_off: mission_active
+      - switch.turn_on: charger
+  - platform: gpio
+    id: obstruction
+    name: "Lid obstruction"
+    pin: {number: GPIO14, mode: INPUT_PULLUP}
+    on_press:
+      # safety reverse: if closing, stop and re-open
+      - if:
+          condition:
+            lambda: 'return id(dock_lid).current_operation == esphome::cover::COVER_OPERATION_CLOSING;'
+          then:
+            - cover.stop: dock_lid
+            - delay: 300ms
+            - cover.open: dock_lid
+  - platform: gpio
+    id: rain
+    name: "Rain"
+    pin: {number: GPIO32, mode: INPUT_PULLUP, inverted: true}
+    filters: [delayed_on: 20s, delayed_off: 5min]
+  - platform: template
+    id: launch_ready
+    name: "Launch ready"
+    lambda: |-
+      return id(lid_open_limit).state && id(drone_present).state && !id(rain).state
+             && !id(obstruction).state && id(wind).has_state() && id(wind).state < ${max_wind_ms};
+
+sensor:
+  - platform: pulse_counter
+    pin: GPIO33
+    id: wind
+    name: "Wind speed"
+    unit_of_measurement: "m/s"
+    update_interval: 5s
+    filters:
+      - multiply: 0.0111     # pulses/min -> m/s for a typical 0.667 m/s-per-Hz cup anemometer; calibrate yours
+  - platform: bme280_i2c
+    temperature: {name: "Dock temperature", id: dock_temp}
+    humidity: {name: "Dock humidity"}
+    pressure: {name: "Dock pressure"}
+    address: 0x76
+    update_interval: 60s
+
+interval:
+  # Rain protection: drone home, no mission, lid open -> close it.
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_on: rain
+              - binary_sensor.is_on: drone_present
+              - switch.is_off: mission_active
+              - binary_sensor.is_off: lid_closed_limit
+          then:
+            - script.execute: close_lid_guarded

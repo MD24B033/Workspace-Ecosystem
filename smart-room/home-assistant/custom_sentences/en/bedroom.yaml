@@ -1,0 +1,63 @@
+# Custom voice phrases for Home Assistant Assist (local voice).
+# Copy to /config/custom_sentences/en/bedroom.yaml and restart Home Assistant.
+# These do NOT apply to Alexa/Google. For those, expose the scripts instead.
+language: "en"
+intents:
+  StartWork:
+    data:
+      - sentences:
+          - "start work"
+          - "(start|begin) [my] work[ ]day"
+          - "work mode [on]"
+          - "let's (work|get to work)"
+  EndWork:
+    data:
+      - sentences:
+          - "end work"
+          - "(stop|finish) work[ing]"
+          - "(end|finish) [my] work[ ]day"
+          - "shut[ ]down [the] desk"
+  GoodNight:
+    data:
+      - sentences:
+          - "good night"
+          - "(bed|sleep) time"
+          - "I'm going to (bed|sleep)"
+  GoodMorning:
+    data:
+      - sentences:
+          - "good morning"
+          - "I'm (up|awake)"
+  FocusMode:
+    data:
+      - sentences:
+          - "focus [mode]"
+          - "start [a] focus session"
+          - "deep work"
+  RelaxMode:
+    data:
+      - sentences:
+          - "relax [mode]"
+          - "movie (mode|time)"
+          - "chill mode"
+  AirReport:
+    data:
+      - sentences:
+          - "(how|what) is the air [like] [in here]"
+          - "what's the air [like] [in here]"
+          - "air (report|quality)"
+          - "how is the CO2"
+  SetWakeTime:
+    data:
+      - sentences:
+          - "set [my] wake[ ]up [time|alarm] to {hour} [{minute}]"
+          - "wake me [up] at {hour} [{minute}]"
+lists:
+  hour:
+    range:
+      from: 0
+      to: 23
+  minute:
+    range:
+      from: 0
+      to: 59

@@ -1,0 +1,5 @@
+# Fix-ups applied to every transcript (case-insensitive, whole words).
+# Add things the recogniser keeps getting wrong for your voice.
+"c o 2": "CO2"
+"oh lama": "Ollama"
+"dost then": "dost"

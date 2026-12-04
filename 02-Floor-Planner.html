@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Floor Planner</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a24;--muted:#5d6b63;--line:#e2ddd2;--accent:#2f6b4f;--accent-soft:#e3efe8;--warn:#9a5b13;--warn-soft:#fbf0e0;--red:#9b2f2f;--red-soft:#f8e3e3}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e7ece9;--muted:#9fb0a7;--line:#2e3a34;--accent:#7cc4a0;--accent-soft:#1f3329;--warn:#e0a85a;--warn-soft:#352a1a;--red:#e58a8a;--red-soft:#3a1f1f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:4px 0}
+.sub{color:var(--muted);margin:0 0 16px}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:15px}
+label{display:block;font-size:13px;color:var(--muted);margin:6px 0 2px}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{font:inherit;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){button.primary{color:#0d1a13}}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette button{text-align:left;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
+#plan{width:100%;height:auto;touch-action:none;user-select:none;background:#fbfaf6;border-radius:10px;display:block}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:7px 10px;border-radius:8px;margin:5px 0;font-size:14px}
+.ok{background:var(--accent-soft)} .w{background:var(--warn-soft)} .bad{background:var(--red-soft)}
+.hint{font-size:13px;color:var(--muted)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:8px 4px}
+.stats b{color:var(--accent)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">← Back to the workspace hub</a>
+<h1>Bedroom workspace floor planner</h1>
+<p class="sub">Enter your room's size, choose a starting layout, then drag the furniture. Your plan saves automatically in this browser on this laptop only, and you can export it as a PNG or a JSON file.</p>
+
+<div class="layout">
+<aside>
+  <div class="panel">
+    <h3>1 · Room (centimetres)</h3>
+    <div class="row">
+      <div><label>Width (left → right)</label><input id="rw" type="number" min="200" max="1200" step="5"></div>
+      <div><label>Length (top → bottom)</label><input id="rl" type="number" min="200" max="1200" step="5"></div>
+    </div>
+    <label>Ceiling height</label><input id="rh" type="number" min="200" max="500" step="5">
+    <label>Door: wall · offset from corner · width</label>
+    <div class="row3">
+      <select id="dw"><option value="top">Top</option><option value="right">Right</option><option value="bottom">Bottom</option><option value="left">Left</option></select>
+      <input id="do" type="number" step="5"><input id="dwid" type="number" step="5">
+    </div>
+    <label>Window: wall · offset · width</label>
+    <div class="row3">
+      <select id="ww"><option value="top">Top</option><option value="right">Right</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="none">None</option></select>
+      <input id="wo" type="number" step="5"><input id="wwid" type="number" step="5">
+    </div>
+    <p class="hint">Offsets are measured from the top-left end of each wall.</p>
+  </div>
+
+  <div class="panel">
+    <h3>2 · Starting layout</h3>
+    <div class="btns">
+      <button data-preset="R" class="primary">★ Your room (from photos)</button>
+      <button data-preset="A">A · Side-lit desk + divider</button>
+      <button data-preset="B">B · Compact (small room)</button>
+      <button data-preset="C">C · Desk nook by window</button>
+      <button data-preset="empty">Empty room</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>3 · Add furniture</h3>
+    <div class="palette" id="palette"></div>
+  </div>
+
+  <div class="panel" id="selPanel" hidden>
+    <h3>Selected: <span id="selName"></span></h3>
+    <label>Label</label><input id="selLabel">
+    <div class="row">
+      <div><label>Width cm</label><input id="selW" type="number" step="5"></div>
+      <div><label>Depth cm</label><input id="selH" type="number" step="5"></div>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button id="rotBtn">Rotate ⟳ (R)</button><button id="dupBtn">Duplicate</button><button id="delBtn">Delete</button>
+    </div>
+    <p class="hint">Arrow keys nudge 5 cm (Shift = 1 cm).</p>
+  </div>
+</aside>
+
+<main>
+  <div class="stage">
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>Design checks</h3>
+    <ul class="checks" id="checks"></ul>
+    <p class="hint">The checks follow the rules in the <a href="01-Design-Guide.html#zoning">design guide</a>: desk side-on to the window, clear walkways, the door swing kept free, and the desk out of direct view from the bed.</p>
+  </div>
+  <div class="panel">
+    <h3>Save &amp; export (local only)</h3>
+    <div class="btns">
+      <button class="primary" id="pngBtn">Download PNG</button>
+      <button id="svgBtn">Download SVG</button>
+      <button id="jsonBtn">Export plan (.json)</button>
+      <button id="importBtn">Import plan</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+      <button id="printBtn">Print</button>
+    </div>
+    <p class="hint">Tips: the coloured edge on the desk is where the monitor sits (you face that edge). The coloured edge on the bed is the headboard. Saved files go to your Downloads folder.</p>
+  </div>
+</main>
+</div>
+</div>
+
+<script>
+const CATALOG = {
+  bed_single:{label:"Single bed",w:90,h:200,color:"#c9d9ea",kind:"bed"},
+  bed_double:{label:"Double bed",w:140,h:200,color:"#c9d9ea",kind:"bed"},
+  bed_queen:{label:"Queen bed",w:152,h:203,color:"#c9d9ea",kind:"bed"},
+  bed_king:{label:"King bed",w:183,h:203,color:"#c9d9ea",kind:"bed"},
+  nightstand:{label:"Nightstand",w:45,h:40,color:"#e6d7bf",kind:"box"},
+  desk_s:{label:"Desk 100",w:100,h:55,color:"#d6e6d8",kind:"desk"},
+  desk_m:{label:"Desk 120",w:120,h:60,color:"#d6e6d8",kind:"desk"},
+  desk_l:{label:"Desk 140",w:140,h:70,color:"#d6e6d8",kind:"desk"},
+  chair:{label:"Desk chair",w:60,h:60,color:"#b9cfc0",kind:"chair"},
+  wardrobe:{label:"Wardrobe",w:120,h:60,color:"#e6d7bf",kind:"box"},
+  drawers:{label:"Drawer unit",w:40,h:50,color:"#e6d7bf",kind:"box"},
+  bookshelf:{label:"Bookshelf / divider",w:80,h:30,color:"#e6d7bf",kind:"box"},
+  dresser:{label:"Dresser",w:100,h:45,color:"#e6d7bf",kind:"box"},
+  armchair:{label:"Reading chair",w:75,h:75,color:"#f0d9c4",kind:"box"},
+  rug:{label:"Rug",w:160,h:230,color:"#efe6f3",kind:"rug"},
+  plant:{label:"Plant",w:40,h:40,color:"#a8d5b1",kind:"plant"},
+  lamp:{label:"Floor lamp",w:35,h:35,color:"#fff1b8",kind:"plant"},
+  purifier:{label:"Air purifier",w:30,h:30,color:"#dfe7ef",kind:"box"},
+  mat:{label:"Yoga / stretch mat",w:61,h:183,color:"#f3e3d3",kind:"rug"}
+};
+const KEY="bedroom-planner-v1";
+let uid = Date.now();
+let state = load() || defaultState();
+let selected = null;
+const svg = document.getElementById("plan");
+const NS = "http://www.w3.org/2000/svg";
+
+function defaultState(){
+  const s={room:{w:350,l:400,h:290,door:{wall:"bottom",offset:20,width:85},win:{wall:"top",offset:150,width:150}},items:[]};
+  s.items = preset("A",s.room); return s;
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function mk(type,x,y,rot=0,extra={}){ const c=CATALOG[type]; return {id:"i"+(uid++),type,label:c.label,w:c.w,h:c.h,x,y,rot,...extra}; }
+function fp(it){ return it.rot%180===0 ? {w:it.w,h:it.h} : {w:it.h,h:it.w}; }
+
+function preset(p,r){
+  const W=r.w,L=r.l, it=[];
+  if(p==="empty") return it;
+  if(p==="R"){ // your room, estimated from photos (~3.2 x 5.6 m); see 06-My-Room-Transformation.html
+    it.push(mk("desk_l",0,20,270));                       // side-on to the maroon-curtain window
+    it.push(mk("chair",80,65));
+    it.push(mk("bookshelf",240,0,0));                     // existing open shelf
+    it.push(mk("plant",280,45));
+    it.push(mk("bookshelf",80,165,0,{label:"Low divider shelf"}));
+    it.push(mk("rug",20,215,0,{w:90,h:190,label:"Rug"}));
+    it.push(mk("bed_king",W-203,200,90));                 // head against the wood panel
+    it.push(mk("nightstand",W-45,155));
+    it.push(mk("nightstand",W-45,388));
+    it.push(mk("wardrobe",W-60,435,90,{label:"Almirah"}));
+    it.push(mk("wardrobe",95,L-55,0,{w:120,h:55,label:"Clothes alcove"}));
+  }
+  if(p==="A"){ // double bed headboard on left wall, desk on right wall facing right (side-on to top window)
+    const bedY=Math.max(60, L-260);
+    it.push(mk("rug",60,bedY,90,{w:140,h:200}));
+    it.push(mk("bed_double",0,bedY,270));
+    it.push(mk("nightstand",0,bedY-40));
+    it.push(mk("desk_m",W-60,20,90));
+    it.push(mk("chair",W-135,50));
+    it.push(mk("drawers",W-50,145));
+    it.push(mk("bookshelf",200,bedY,0));
+    it.push(mk("plant",W-50,200));
+    it.push(mk("wardrobe",W-120,L-60));
+  }
+  if(p==="B"){
+    it.push(mk("bed_single",0,L-300,0));
+    it.push(mk("nightstand",0,L-342));
+    it.push(mk("desk_s",W-55,30,90));
+    it.push(mk("chair",W-125,50));
+    it.push(mk("wardrobe",W-120,L-60));
+    it.push(mk("bookshelf",W-55,140,90));
+    it.push(mk("plant",100,10));
+  }
+  if(p==="C"){ // desk in nook under window side, bed on bottom-left
+    it.push(mk("desk_l",0,30,270));
+    it.push(mk("chair",80,65));
+    it.push(mk("drawers",0,180));
+    it.push(mk("bed_double",W-200,L-140,90));
+    it.push(mk("nightstand",W-45,L-180));
+    it.push(mk("bookshelf",115,L-210,90));
+    it.push(mk("wardrobe",W-60,20,90));
+    it.push(mk("lamp",15,240));
+  }
+  // clamp into room
+  it.forEach(i=>{const f=fp(i); i.x=Math.max(0,Math.min(W-f.w,i.x)); i.y=Math.max(0,Math.min(L-f.h,i.y));});
+  return it;
+}
+
+/* ---------- rendering ---------- */
+function el(n,a={},p){ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+function wallSeg(r,wall,off,width){ // returns [x1,y1,x2,y2]
+  if(wall==="top") return [off,0,off+width,0];
+  if(wall==="bottom") return [off,r.l,off+width,r.l];
+  if(wall==="left") return [0,off,0,off+width];
+  if(wall==="right") return [r.w,off,r.w,off+width];
+}
+function doorSwing(r){ const d=r.door, s=wallSeg(r,d.wall,d.offset,d.width), w=d.width;
+  if(d.wall==="top") return {x:s[0],y:0,w,h:w}; if(d.wall==="bottom") return {x:s[0],y:r.l-w,w,h:w};
+  if(d.wall==="left") return {x:0,y:s[1],w,h:w}; return {x:r.w-w,y:s[1],w,h:w}; }
+
+function render(){
+  const r=state.room, pad=60;
+  svg.setAttribute("viewBox",`${-pad} ${-pad} ${r.w+pad*2} ${r.l+pad*2+30}`);
+  svg.innerHTML="";
+  // grid
+  const g=el("g",{},svg);
+  for(let x=0;x<=r.w;x+=50) el("line",{x1:x,y1:0,x2:x,y2:r.l,stroke:"#000","stroke-opacity":x%100?0.04:0.08},g);
+  for(let y=0;y<=r.l;y+=50) el("line",{x1:0,y1:y,x2:r.w,y2:y,stroke:"#000","stroke-opacity":y%100?0.04:0.08},g);
+  // door swing
+  const ds=doorSwing(r);
+  el("rect",{x:ds.x,y:ds.y,width:ds.w,height:ds.h,fill:"#f4c27a","fill-opacity":.15},svg);
+  // walls
+  el("rect",{x:0,y:0,width:r.w,height:r.l,fill:"none",stroke:"#2a2f2c","stroke-width":8},svg);
+  // window
+  if(r.win.wall!=="none"){ const s=wallSeg(r,r.win.wall,r.win.offset,r.win.width);
+    el("line",{x1:s[0],y1:s[1],x2:s[2],y2:s[3],stroke:"#7fb2e5","stroke-width":10},svg);
+    el("line",{x1:s[0],y1:s[1],x2:s[2],y2:s[3],stroke:"#fff","stroke-width":2},svg);
+    const t=el("text",{x:(s[0]+s[2])/2+(r.win.wall==="left"?-22:r.win.wall==="right"?22:0),y:(s[1]+s[3])/2+(r.win.wall==="top"?-14:r.win.wall==="bottom"?24:4),"text-anchor":"middle","font-size":13,fill:"#2c5b86"},svg); t.textContent="Window";
+  }
+  // door
+  { const d=r.door,s=wallSeg(r,d.wall,d.offset,d.width);
+    el("line",{x1:s[0],y1:s[1],x2:s[2],y2:s[3],stroke:"#fbfaf6","stroke-width":10},svg);
+    let hx=s[0],hy=s[1],path;
+    const w=d.width;
+    if(d.wall==="bottom") path=`M${hx} ${hy} L${hx} ${hy-w} A${w} ${w} 0 0 1 ${hx+w} ${hy}`;
+    if(d.wall==="top") path=`M${hx} ${hy} L${hx} ${hy+w} A${w} ${w} 0 0 0 ${hx+w} ${hy}`;
+    if(d.wall==="left") path=`M${hx} ${hy} L${hx+w} ${hy} A${w} ${w} 0 0 1 ${hx} ${hy+w}`;
+    if(d.wall==="right") path=`M${hx} ${hy} L${hx-w} ${hy} A${w} ${w} 0 0 0 ${hx} ${hy+w}`;
+    el("path",{d:path,fill:"none",stroke:"#9a5b13","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+    const t=el("text",{x:(s[0]+s[2])/2+(d.wall==="left"?-22:d.wall==="right"?22:0),y:(s[1]+s[3])/2+(d.wall==="bottom"?24:d.wall==="top"?-14:4),"text-anchor":"middle","font-size":13,fill:"#9a5b13"},svg); t.textContent="Door";
+  }
+  // items (rugs first)
+  const order=[...state.items].sort((a,b)=>(CATALOG[a.type].kind==="rug"?0:1)-(CATALOG[b.type].kind==="rug"?0:1));
+  const bad=problemIds();
+  for(const it of order) drawItem(it,bad.has(it.id));
+  // dimensions
+  const dim=(x1,y1,x2,y2,txt,tx,ty,rot)=>{ el("line",{x1,y1,x2,y2,stroke:"#5d6b63","stroke-width":1.5},svg); const t=el("text",{x:tx,y:ty,"text-anchor":"middle","font-size":14,fill:"#5d6b63",transform:rot?`rotate(-90 ${tx} ${ty})`:""},svg); t.textContent=txt; };
+  dim(0,-34,r.w,-34,`${r.w} cm`,r.w/2,-40);
+  dim(-34,0,-34,r.l,`${r.l} cm`,-40,r.l/2,true);
+  // scale bar
+  el("rect",{x:0,y:r.l+30,width:100,height:6,fill:"#2a2f2c"},svg);
+  const sb=el("text",{x:110,y:r.l+37,"font-size":13,fill:"#5d6b63"},svg); sb.textContent="1 m · grid 50 cm";
+  renderChecks(); renderSel(); save();
+}
+
+function edgeRect(f,rot,t){ if(rot===0) return {x:0,y:0,w:f.w,h:t}; if(rot===90) return {x:f.w-t,y:0,w:t,h:f.h}; if(rot===180) return {x:0,y:f.h-t,w:f.w,h:t}; return {x:0,y:0,w:t,h:f.h}; }
+function drawItem(it,isBad){
+  const c=CATALOG[it.type], f=fp(it);
+  const g=el("g",{transform:`translate(${it.x} ${it.y})`,"data-id":it.id,style:"cursor:grab"},svg);
+  if(c.kind==="chair"){
+    el("rect",{x:6,y:6,width:f.w-12,height:f.h-12,rx:(f.w-12)/2.4,fill:c.color,stroke:isBad?"#c0392b":"#4b5a52","stroke-width":isBad?3:1.5},g);
+  } else if(c.kind==="plant"){
+    el("circle",{cx:f.w/2,cy:f.h/2,r:Math.min(f.w,f.h)/2-2,fill:c.color,stroke:isBad?"#c0392b":"#4b5a52","stroke-width":1.5},g);
+  } else {
+    el("rect",{x:0,y:0,width:f.w,height:f.h,rx:c.kind==="rug"?8:3,fill:c.color,"fill-opacity":c.kind==="rug"?.7:1,stroke:isBad?"#c0392b":"#4b5a52","stroke-width":isBad?3:1.5,"stroke-dasharray":c.kind==="rug"?"8 5":""},g);
+  }
+  if(c.kind==="desk"){ const e=edgeRect(f,it.rot,8); el("rect",{x:e.x,y:e.y,width:e.w,height:e.h,fill:"#2f6b4f"},g);
+    // monitor
+    const m=edgeRect(f,it.rot,18); const mw=it.rot%180===0?Math.min(60,f.w*.5):6, mh=it.rot%180===0?6:Math.min(60,f.h*.5);
+    el("rect",{x:m.x+(m.w-mw)/2+(it.rot===90?-4:it.rot===270?4:0)+(it.rot%180===0?0:(m.w-mw)/2*0),y:m.y+(m.h-mh)/2+(it.rot===0?4:it.rot===180?-4:0),width:mw,height:mh,fill:"#1f2a24",rx:2},g);
+  }
+  if(c.kind==="bed"){ const e=edgeRect(f,it.rot,10); el("rect",{x:e.x,y:e.y,width:e.w,height:e.h,fill:"#2c5b86"},g);
+    const p=edgeRect(f,it.rot,40); // pillows zone
+    if(it.rot%180===0){ const n=f.w>120?2:1, pw=(f.w-20-(n-1)*8)/n; for(let k=0;k<n;k++) el("rect",{x:10+k*(pw+8),y:(it.rot===0?14:f.h-14-24),width:pw,height:24,rx:6,fill:"#fff","fill-opacity":.8},g); }
+    else { const n=f.h>120?2:1, ph=(f.h-20-(n-1)*8)/n; for(let k=0;k<n;k++) el("rect",{y:10+k*(ph+8),x:(it.rot===270?14:f.w-14-24),width:24,height:ph,rx:6,fill:"#fff","fill-opacity":.8},g); }
+  }
+  const fs=Math.max(7,Math.min(14,(f.w-6)*1.75/Math.max(1,it.label.length)));
+  const t=el("text",{x:f.w/2,y:f.h/2+4,"text-anchor":"middle","font-size":fs,fill:"#1f2a24","pointer-events":"none"},g);
+  t.textContent=it.label;
+  if(selected===it.id) el("rect",{x:-4,y:-4,width:f.w+8,height:f.h+8,fill:"none",stroke:"#2f6b4f","stroke-width":2.5,"stroke-dasharray":"5 4",rx:5},g);
+}
+
+/* ---------- checks ---------- */
+function rectOf(it){ const f=fp(it); return {x:it.x,y:it.y,w:f.w,h:f.h}; }
+function inter(a,b,m=0){ return a.x < b.x+b.w-m && b.x < a.x+a.w-m && a.y < b.y+b.h-m && b.y < a.y+a.h-m; }
+function kind(it){ return CATALOG[it.type].kind; }
+function problemIds(){
+  const s=new Set(), r=state.room, ds=doorSwing(r);
+  const solid=state.items.filter(i=>kind(i)!=="rug");
+  for(let i=0;i<solid.length;i++) for(let j=i+1;j<solid.length;j++){
+    const a=solid[i],b=solid[j];
+    if((kind(a)==="chair"&&kind(b)==="desk")||(kind(b)==="chair"&&kind(a)==="desk")) continue;
+    if(inter(rectOf(a),rectOf(b),1)){s.add(a.id);s.add(b.id);}
+  }
+  for(const it of solid){ const q=rectOf(it); if(q.x<0||q.y<0||q.x+q.w>r.w||q.y+q.h>r.l) s.add(it.id); if(inter(q,ds,1)) s.add(it.id); }
+  return s;
+}
+function facing(it){ return ["top","right","bottom","left"][it.rot/90]; }
+const OPP={top:"bottom",bottom:"top",left:"right",right:"left"};
+function renderChecks(){
+  const out=[], r=state.room, ds=doorSwing(r);
+  const solid=state.items.filter(i=>kind(i)!=="rug");
+  const bads=problemIds();
+  // overlaps
+  let ov=0; for(let i=0;i<solid.length;i++)for(let j=i+1;j<solid.length;j++){const a=solid[i],b=solid[j]; if((kind(a)==="chair"&&kind(b)==="desk")||(kind(b)==="chair"&&kind(a)==="desk"))continue; if(inter(rectOf(a),rectOf(b),1))ov++;}
+  out.push(ov?["bad",`${ov} furniture overlap(s). Items outlined in red are colliding.`]:["ok","No furniture overlaps."]);
+  const doorBlock=solid.filter(i=>inter(rectOf(i),ds,1));
+  out.push(doorBlock.length?["bad",`The door swing is blocked by: ${doorBlock.map(i=>i.label).join(", ")}.`]:["ok","The door swing area is clear."]);
+  const desks=state.items.filter(i=>kind(i)==="desk");
+  if(!desks.length) out.push(["w","No desk placed yet."]);
+  for(const d of desks){
+    if(r.win.wall==="none"){ out.push(["w",`${d.label}: there's no window. Plan for a strong task lamp and a 4000–5000 K ceiling light.`]); continue; }
+    const f=facing(d);
+    if(f===r.win.wall) out.push(["w",`${d.label} faces the window, so the screen will be backlit by daylight (eye strain). Turning it side-on to the window is better.`]);
+    else if(f===OPP[r.win.wall]) out.push(["bad",`${d.label} has the window behind you, which puts glare on the screen and leaves your face backlit on calls. Rotate it side-on to the window.`]);
+    else out.push(["ok",`${d.label} is side-on to the window, which gives ideal daylight without glare.`]);
+    const ch=state.items.find(i=>kind(i)==="chair");
+    // clearance behind the seating side
+    const q=rectOf(d), need=90; let zone;
+    if(f==="top") zone={x:q.x,y:q.y+q.h,w:q.w,h:need}; if(f==="bottom") zone={x:q.x,y:q.y-need,w:q.w,h:need};
+    if(f==="left") zone={x:q.x+q.w,y:q.y,w:need,h:q.h}; if(f==="right") zone={x:q.x-need,y:q.y,w:need,h:q.h};
+    const outRoom= zone.x<0||zone.y<0||zone.x+zone.w>r.w||zone.y+zone.h>r.l;
+    const blockers=solid.filter(i=>i.id!==d.id && kind(i)!=="chair" && inter(rectOf(i),zone,1));
+    out.push((outRoom||blockers.length)?["w",`Less than 90 cm of space behind the ${d.label} chair${blockers.length?" (blocked by "+blockers.map(b=>b.label).join(", ")+")":" (wall)"}. 75 cm is the workable minimum.`]:["ok",`Comfortable 90 cm clearance behind the ${d.label} chair.`]);
+    // visible from bed?
+    const beds=state.items.filter(i=>kind(i)==="bed");
+    for(const b of beds){
+      const bq=rectOf(b), bf=facing(b); // headboard side
+      const bc={x:bq.x+bq.w/2,y:bq.y+bq.h/2}, dc={x:q.x+q.w/2,y:q.y+q.h/2};
+      const look={top:[0,1],bottom:[0,-1],left:[1,0],right:[-1,0]}[bf]; // lying direction looks away from headboard
+      const vx=dc.x-bc.x, vy=dc.y-bc.y, len=Math.hypot(vx,vy)||1;
+      const dot=(vx*look[0]+vy*look[1])/len;
+      const screened=state.items.some(i=>(i.type==="bookshelf"||i.type==="wardrobe") && segHits(bc,dc,rectOf(i)));
+      if(dot>0.5 && !screened) out.push(["w",`${d.label} is in direct view from the ${b.label}. Add a shelf or divider between them, or put work away at night.`]);
+      else out.push(["ok",`${d.label} is not in direct view from the ${b.label}${screened?" (screened by a divider)":""}.`]);
+    }
+  }
+  const beds=state.items.filter(i=>kind(i)==="bed");
+  for(const b of beds){ const q=rectOf(b); const side=b.rot%180===0?[{x:q.x-60,y:q.y,w:60,h:q.h},{x:q.x+q.w,y:q.y,w:60,h:q.h}]:[{x:q.x,y:q.y-60,w:q.w,h:60},{x:q.x,y:q.y+q.h,w:q.w,h:60}];
+    const free=side.filter(z=>!(z.x<0||z.y<0||z.x+z.w>r.w||z.y+z.h>r.l) && !solid.some(i=>i.id!==b.id&&kind(i)!=="box"&&inter(rectOf(i),z,1)) && !solid.some(i=>i.id!==b.id&&kind(i)==="box"&&inter(rectOf(i),{x:z.x+(z.w>z.h?50:0),y:z.y+(z.h>z.w?50:0),w:z.w>z.h?z.w-100:z.w,h:z.h>z.w?z.h-100:z.h},1)));
+    out.push(free.length?["ok",`${b.label}: at least one side has 60 cm or more of access space.`]:["w",`${b.label}: neither long side has 60 cm of access, which makes the bed hard to make and to get out of.`]);
+  }
+  const ul=document.getElementById("checks"); ul.innerHTML="";
+  for(const [cls,txt] of out){ const li=document.createElement("li"); li.className=cls; li.textContent=(cls==="ok"?"✓ ":cls==="w"?"! ":"✕ ")+txt; ul.appendChild(li); }
+  // stats
+  const area=r.w*r.l/1e4, used=solid.reduce((s,i)=>s+i.w*i.h,0)/1e4, vol=area*r.h/100;
+  document.getElementById("stats").innerHTML=`<span>Floor area <b>${area.toFixed(1)} m²</b></span><span>Furniture footprint <b>${(used/area*100).toFixed(0)}%</b> <span class="hint">(aim ≤ 40–45%)</span></span><span>Room volume <b>${vol.toFixed(1)} m³</b></span><span>Purifier CADR for ~5 air changes/h <b>≥ ${Math.ceil(vol*5)} m³/h</b> (≈ ${Math.ceil(vol*5/1.7)} CFM)</span>`;
+}
+function segHits(a,b,q){ for(let t=0.1;t<0.95;t+=0.05){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t; if(x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h) return true;} return false; }
+
+/* ---------- interaction ---------- */
+let drag=null;
+function svgPt(e){ const p=svg.createSVGPoint(); p.x=e.clientX;p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+svg.addEventListener("pointerdown",e=>{
+  const g=e.target.closest("g[data-id]");
+  if(!g){ selected=null; render(); return; }
+  const it=state.items.find(i=>i.id===g.dataset.id); selected=it.id;
+  const p=svgPt(e); drag={it,dx:p.x-it.x,dy:p.y-it.y}; svg.setPointerCapture(e.pointerId); render();
+});
+svg.addEventListener("pointermove",e=>{
+  if(!drag) return; const p=svgPt(e), r=state.room, f=fp(drag.it);
+  let x=Math.round((p.x-drag.dx)/5)*5, y=Math.round((p.y-drag.dy)/5)*5;
+  x=Math.max(0,Math.min(r.w-f.w,x)); y=Math.max(0,Math.min(r.l-f.h,y));
+  // snap to walls
+  if(x<8)x=0; if(y<8)y=0; if(r.w-f.w-x<8)x=r.w-f.w; if(r.l-f.h-y<8)y=r.l-f.h;
+  if(x!==drag.it.x||y!==drag.it.y){ drag.it.x=x; drag.it.y=y; render(); }
+});
+svg.addEventListener("pointerup",()=>{drag=null;});
+function sel(){ return state.items.find(i=>i.id===selected); }
+function rotate(){ const it=sel(); if(!it)return; const before=fp(it), cx=it.x+before.w/2, cy=it.y+before.h/2; it.rot=(it.rot+90)%360; const f=fp(it); it.x=Math.round((cx-f.w/2)/5)*5; it.y=Math.round((cy-f.h/2)/5)*5; clampIt(it); render(); }
+function clampIt(it){ const f=fp(it),r=state.room; it.x=Math.max(0,Math.min(r.w-f.w,it.x)); it.y=Math.max(0,Math.min(r.l-f.h,it.y)); }
+document.addEventListener("keydown",e=>{
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const it=sel(); if(!it) return; const s=e.shiftKey?1:5;
+  if(e.key==="r"||e.key==="R"){rotate();e.preventDefault();}
+  else if(e.key==="Delete"||e.key==="Backspace"){del();e.preventDefault();}
+  else if(e.key.startsWith("Arrow")){ if(e.key==="ArrowLeft")it.x-=s; if(e.key==="ArrowRight")it.x+=s; if(e.key==="ArrowUp")it.y-=s; if(e.key==="ArrowDown")it.y+=s; clampIt(it); render(); e.preventDefault(); }
+});
+function del(){ state.items=state.items.filter(i=>i.id!==selected); selected=null; render(); }
+document.getElementById("rotBtn").onclick=rotate;
+document.getElementById("delBtn").onclick=del;
+document.getElementById("dupBtn").onclick=()=>{const it=sel(); if(!it)return; const n={...it,id:"i"+(uid++),x:it.x+20,y:it.y+20}; clampIt(n); state.items.push(n); selected=n.id; render();};
+function renderSel(){
+  const it=sel(), p=document.getElementById("selPanel"); p.hidden=!it; if(!it) return;
+  document.getElementById("selName").textContent=CATALOG[it.type].label;
+  const L=document.getElementById("selLabel"),W=document.getElementById("selW"),H=document.getElementById("selH");
+  if(document.activeElement!==L)L.value=it.label; if(document.activeElement!==W)W.value=it.w; if(document.activeElement!==H)H.value=it.h;
+}
+document.getElementById("selLabel").oninput=e=>{const it=sel(); if(it){it.label=e.target.value; render();}};
+document.getElementById("selW").onchange=e=>{const it=sel(); if(it){it.w=Math.max(10,+e.target.value||it.w); clampIt(it); render();}};
+document.getElementById("selH").onchange=e=>{const it=sel(); if(it){it.h=Math.max(10,+e.target.value||it.h); clampIt(it); render();}};
+
+// palette
+const pal=document.getElementById("palette");
+for(const k in CATALOG){ const b=document.createElement("button"); b.textContent="+ "+CATALOG[k].label; b.onclick=()=>{const r=state.room,c=CATALOG[k]; const n=mk(k,Math.round((r.w-c.w)/10)*5,Math.round((r.l-c.h)/10)*5); clampIt(n); state.items.push(n); selected=n.id; render();}; pal.appendChild(b); }
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{ if(state.items.length && !confirm("Replace the current furniture with this layout?")) return;
+  if(b.dataset.preset==="R"){ // also load your room's estimated shape, door and window
+    state.room={w:320,l:560,h:300,door:{wall:"left",offset:430,width:85},win:{wall:"top",offset:60,width:130}}; fillRoom(); }
+  state.items=preset(b.dataset.preset,state.room); selected=null; render(); });
+
+// room inputs
+const bind=[["rw","w"],["rl","l"],["rh","h"]];
+function fillRoom(){ const r=state.room; rw.value=r.w; rl.value=r.l; rh.value=r.h; dw.value=r.door.wall; document.getElementById("do").value=r.door.offset; dwid.value=r.door.width; ww.value=r.win.wall; wo.value=r.win.offset; wwid.value=r.win.width; }
+function readRoom(){ const r=state.room; r.w=Math.max(150,+rw.value||r.w); r.l=Math.max(150,+rl.value||r.l); r.h=+rh.value||r.h;
+  r.door={wall:dw.value,offset:+document.getElementById("do").value||0,width:+dwid.value||80};
+  r.win={wall:ww.value,offset:+wo.value||0,width:+wwid.value||100};
+  state.items.forEach(clampIt); render(); }
+["rw","rl","rh","dw","do","dwid","ww","wo","wwid"].forEach(id=>document.getElementById(id).addEventListener("change",readRoom));
+
+// export
+function download(name,blob){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+function svgString(){ const c=svg.cloneNode(true); c.querySelectorAll('[stroke-dasharray="5 4"]').forEach(n=>{ if(n.getAttribute("stroke")==="#2f6b4f") n.remove(); }); c.setAttribute("style","background:#fbfaf6;font-family:Segoe UI, sans-serif"); return new XMLSerializer().serializeToString(c); }
+document.getElementById("svgBtn").onclick=()=>download("bedroom-plan.svg",new Blob([svgString()],{type:"image/svg+xml"}));
+document.getElementById("pngBtn").onclick=()=>{ const vb=svg.viewBox.baseVal, scale=3, img=new Image();
+  img.onload=()=>{ const cv=document.createElement("canvas"); cv.width=vb.width*scale; cv.height=vb.height*scale; const x=cv.getContext("2d"); x.fillStyle="#fbfaf6"; x.fillRect(0,0,cv.width,cv.height); x.drawImage(img,0,0,cv.width,cv.height); cv.toBlob(b=>download("bedroom-plan.png",b)); };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgString()); };
+document.getElementById("jsonBtn").onclick=()=>download("bedroom-plan.json",new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+document.getElementById("importBtn").onclick=()=>importFile.click();
+importFile.onchange=async()=>{ try{ const s=JSON.parse(await importFile.files[0].text()); if(s.room&&s.items){state=s;selected=null;fillRoom();render();} }catch(e){ alert("That file isn't a valid plan."); } };
+document.getElementById("printBtn").onclick=()=>window.print();
+
+fillRoom(); render();
+</script>
+</body>
+</html>

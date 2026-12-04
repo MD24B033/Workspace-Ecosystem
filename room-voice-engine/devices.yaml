@@ -1,0 +1,107 @@
+# Everything the engine and the dashboard can control.
+#
+# driver:
+#   virtual         - simulated (works now, before the relay board exists)
+#   esphome         - the relay board (05-Relay-Board-Design.html), via its REST API
+#   home_assistant  - any Home Assistant entity (needs home_assistant.enabled + HA_TOKEN)
+#
+# When the relay board is built: change `driver: virtual` to `driver: esphome`
+# for the relay channels. The names stay the same, so voice commands keep working.
+# `aliases` are extra spoken names (English / Hinglish).
+
+boards:
+  relay-board:
+    host: relay-board.local          # or its IP, e.g. 192.168.1.50
+    username: admin
+    password_env: RELAY_BOARD_PASSWORD   # same as web_password in the board's secrets.yaml
+  headboard-strip:
+    host: headboard-strip.local      # workspace/smart-room/esphome/headboard-strip.yaml
+    username: admin
+    password_env: HEADBOARD_STRIP_PASSWORD
+  drone-dock:
+    host: drone-dock.local           # Projects/drone/dock/drone-dock.yaml
+    username: admin
+    password_env: DRONE_DOCK_PASSWORD
+
+devices:
+  ceiling_light:
+    name: Ceiling light
+    kind: light
+    driver: virtual                  # -> esphome
+    board: relay-board
+    entity: ceiling_light            # ESPHome switch id
+    aliases: [light, main light, room light, batti, tube light]
+  ceiling_fan:
+    name: Ceiling fan
+    kind: fan
+    driver: virtual
+    board: relay-board
+    entity: ceiling_fan
+    aliases: [fan, pankha]
+  exhaust_fan:
+    name: Exhaust fan
+    kind: fan
+    driver: virtual
+    board: relay-board
+    entity: exhaust_fan
+    aliases: [exhaust, ventilation]
+  desk_power:
+    name: Desk power
+    kind: outlet
+    driver: virtual
+    board: relay-board
+    entity: desk_power
+    aliases: [desk, monitor, desk socket]
+  desk_lamp:
+    name: Desk lamp
+    kind: light
+    dimmable: true
+    driver: virtual                  # e.g. home_assistant with entity: light.desk_lamp
+    aliases: [lamp, table lamp]
+  bedside_lamp:
+    name: Bedside lamp
+    kind: light
+    dimmable: true
+    driver: virtual
+    aliases: [night lamp, bedside light]
+
+  headboard_strip:
+    name: Headboard light
+    kind: light
+    dimmable: true
+    driver: virtual                  # -> esphome once the strip controller is built
+    board: headboard-strip
+    entity: headboard_strip
+    aliases: [headboard, strip, led strip, panel light, wall light, mood light]
+  ac:
+    name: AC
+    kind: ac
+    driver: virtual                  # -> home_assistant with entity: climate.bedroom_ac (IR blaster / AC Wi-Fi)
+    entity: climate.bedroom_ac
+    aliases: [air conditioner, aircon, a c]
+
+  drone_hatch:
+    name: Drone hatch
+    kind: hatch
+    driver: virtual                  # -> esphome once the dock is built
+    board: drone-dock
+    entity: drone_hatch              # guarded switch: refuses to close on an obstruction or while the drone is out
+    aliases: [hatch, drone door, dock, drone dock, drone hatch, window hatch]
+
+# One-tap / one-phrase scenes. Values: on | off | 0-100 (brightness %).
+scenes:
+  work:
+    name: Work
+    set: {ceiling_light: on, desk_lamp: 90, desk_power: on, bedside_lamp: off, headboard_strip: off}
+  focus:
+    name: Focus
+    set: {ceiling_light: on, desk_lamp: 100, desk_power: on, ceiling_fan: on}
+  relax:
+    name: Relax
+    set: {ceiling_light: off, desk_lamp: off, bedside_lamp: 30, headboard_strip: 35}
+  night:
+    name: Good night
+    set: {ceiling_light: off, desk_lamp: off, desk_power: off, bedside_lamp: off, exhaust_fan: off, headboard_strip: off}
+  all_off:
+    name: All off
+    set: {ceiling_light: off, ceiling_fan: off, exhaust_fan: off, desk_power: off, desk_lamp: off, bedside_lamp: off, headboard_strip: off}

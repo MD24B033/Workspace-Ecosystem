@@ -1,0 +1,106 @@
+# Prompts for recording your voice. One per line; lines starting with # are skipped.
+# Read each naturally, in your normal speaking voice and pace, from where you
+# normally sit. Add your own lines at the bottom (names, slang, project words).
+# 150 to 300 recordings (about 20 to 40 minutes) is a good first dataset.
+
+# --- room control ---
+Turn off the ceiling light.
+Turn on the desk lamp and set it to sixty percent.
+Set the AC to twenty five degrees.
+Close the curtains please.
+Open the curtains.
+Turn on the exhaust fan.
+What's the air like in here?
+How much is the CO2 right now?
+Start work.
+End work for today.
+Focus mode.
+Good night.
+Good morning.
+Relax mode.
+Set my wake up time to six forty five.
+Wake me up at seven thirty.
+Turn the bedside lamp to ten percent.
+Is the window open?
+Switch off everything.
+Make the room a bit warmer.
+Fan ki speed kam kar do.
+Light thodi dim kar do.
+AC band kar do yaar.
+Curtains khol do.
+Kamre ki hawa kaisi hai?
+
+# --- personas ---
+Become a grumpy pirate captain.
+Act like a calm meditation teacher.
+Pretend to be my strict gym coach.
+Be a sarcastic British butler.
+Switch to coach.
+Talk to Aria.
+Go back to normal.
+Who can you be?
+Who are you right now?
+Forget this conversation.
+Stop.
+Never mind.
+Be my Hinglish speaking best friend.
+Turn into a wise old storyteller.
+You are now a news reader from the nineteen fifties.
+
+# --- Hinglish conversation ---
+Yaar aaj bahut kaam hai, help kar de.
+Mujhe ek chhota sa break chahiye.
+Kal subah ka plan kya hai?
+Bhai mujhe focus nahi ho raha.
+Ek joke suna na.
+Mera mood thoda off hai aaj.
+Chal ek pomodoro start karte hain.
+Paani peene ka reminder de dena.
+Aaj ka weather kaisa hai?
+Mujhe neend aa rahi hai.
+Thoda motivate kar de yaar.
+Kya scene hai aaj ka?
+Dinner ke baad walk pe jaana hai.
+Meeting kitne baje hai?
+Accha theek hai, chal bye.
+
+# --- general English ---
+What time is it?
+Remind me to call my mom at six.
+How long have I been working today?
+Give me a quick summary of what we talked about.
+Explain that again more simply.
+I'm feeling tired, what should I do?
+What should I eat for dinner?
+Tell me something interesting.
+How do I fix a merge conflict in git?
+What's a good stretch for my lower back?
+Can you speak a little slower?
+Can you speak a bit faster?
+That's not what I meant.
+Repeat that please.
+Thanks, that's all.
+How many hours did I sleep last night?
+Play some relaxing music.
+Set a timer for twenty five minutes.
+Cancel the timer.
+What's on my to do list?
+Add buy milk to my to do list.
+Note this down: the meeting moved to Thursday.
+Read me my last note.
+Spell the word necessary.
+What's fifteen percent of two thousand four hundred?
+
+# --- tech / projects (edit these to match your work) ---
+Open the Kivi project.
+Run the tests in the backend folder.
+Check if Ollama is running.
+Restart the voice engine.
+Push the changes to GitHub.
+The retinal vessel segmentation model is training.
+Update the Home Assistant config.
+How is the drone project going?
+Deploy the health app to staging.
+What does semi supervised learning mean?
+
+# --- your own lines below ---
